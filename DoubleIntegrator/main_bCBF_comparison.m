@@ -131,8 +131,8 @@ for i = 1:size(X1,1)
     end
 end
 
-contourf(X1, X2, h_b_vals >= 0, [0.5,1.5], 'FaceColor', [0.8,0.8,1], 'FaceAlpha', 0.3);
-contour(X1, X2, h_b_vals, [0, 0], 'b-', 'LineWidth', 1.5);
+[~, hc] = contourf(X1, X2, h_b_vals >= 0, [0.5, 1.5]);
+set(hc, 'FaceColor', [0.8,0.8,1], 'FaceAlpha', 0.3, 'EdgeColor', 'b', 'LineWidth', 1.5);
 contour(X1, X2, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 2);
 plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 2);
 plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
