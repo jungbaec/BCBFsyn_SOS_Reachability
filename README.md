@@ -8,4 +8,4 @@ At the beginning, I gave h_b(x) = min(-x1, -x2), but to make SOS optimization pr
 
 Now the code at least works. I would appreciate for any feedback.
 
-# Note: In this example, C_B is not the closed region, so exactly comparing the whether backup set(C_B) and controlled invariant set(C_I) between original v.s. BRS is not clear, but at least you can see how the code works.
+# Note: In this example, C_B is not the closed region, so exactly comparing the area of backup set(C_B) and controlled invariant set(C_I) between original v.s. BRS is not clear, but at least you can see how the code works.
