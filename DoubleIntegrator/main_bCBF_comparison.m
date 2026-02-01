@@ -17,11 +17,12 @@ fprintf('============================================\n\n');
 %% Parameters
 params.u_min = -1;
 params.u_max = 1;
-params.T = 3;               % Backup finite horizon & BRS finite horizon (currently T = T1)
+params.T = 1;               % Backup finite horizon  
+params.T1 = 3;              % BRS finite horizon 
 params.dt = 0.01;           % Simulation timestep
 params.N_discretize = 30;   % bCBF constraint discretization
-params.alpha = 1;           % Class-K function for h
-params.alpha_b = 1;         % Class-K function for h_b
+params.alpha = @(r) 15*r + r^3;           % Class K_inf function for h
+params.alpha_b = @(r) 10*r;         % Class K_inf function for h_b
 
 % SOS parameters (for BRS computation)
 params.N_iter = 5;
@@ -31,7 +32,7 @@ params.deg_s = 2;
 
 %% System: Double Integrator
 % x_dot = [x2; u], x = [position; velocity], u in [-1, 1]
-% Safe set: C_S = {x : h(x) = -x1 >= 0}  (x1 <= 0)
+% Safe set: C_S = {x : h(x) = -x1 >= 0}  
 
 %% Step 1: Compute BRS using SOS (Algorithm 1 from Yin et al.)
 fprintf('Computing BRS via SOS optimization...\n');
@@ -50,7 +51,7 @@ h_b_orig = @(x) min(-x(1), -x(2));
 % Original backup controller: k_b = -1 
 k_b_orig = @(x) -1;
 
-% BRS-based backup set: Omega^V_{0,gamma} = {x : gamma - V(0,x) >= 0}
+% BRS-based backup set: Omega^V_{0,gamma} 
 % h_b_brs(x) = gamma - V(0,x) >= 0
 h_b_BRS = @(x) gamma_BRS - evaluate_V(x, V_BRS);
 
@@ -64,7 +65,7 @@ fprintf('Simulating trajectories with bCBF-QP...\n');
 k_p = @(x) 1;
 
 % Simulation setup
-T_sim = 7;
+T_sim = 10;
 t_span = 0:params.dt:T_sim;
 
 % Initial conditions
@@ -72,31 +73,86 @@ x0 = [-2; 0.5];
 
 % Simulate with original backup set
 fprintf('  Simulating with original backup set...\n');
-results_orig = simulate_bCBF_QP(x0, t_span, k_p, k_b_orig, h_b_orig, params);
+[t_orig,x_orig,u_orig] = simulate_bCBF_QP(x0, t_span, k_p, k_b_orig, h_b_orig, params);
 
 % Simulate with BRS-based backup set
 fprintf('  Simulating with BRS-based backup set...\n');
-results_BRS = simulate_bCBF_QP(x0, t_span, k_p, k_b_BRS, h_b_BRS, params);
+[t_BRS,x_BRS,u_BRS] = simulate_bCBF_QP(x0, t_span, k_p, k_b_BRS, h_b_BRS, params);
 
 %% Step 4: Compute Controlled Invariant Sets
 fprintf('\nComputing controlled invariant sets C_I...\n');
 
-x1_grid = linspace(-3, 0, 100);
+x1_grid = linspace(-3, 0, 50);
 x2_grid = linspace(-3, 3, 100);
 [X1, X2] = meshgrid(x1_grid, x2_grid);
 
 CI_orig = compute_controlled_invariant_set(X1, X2, k_b_orig, h_b_orig, params);
-CI_brs = compute_controlled_invariant_set(X1, X2, k_b_BRS, h_b_BRS, params);
+CI_BRS = compute_controlled_invariant_set(X1, X2, k_b_BRS, h_b_BRS, params);
 
-% Compute areas
-dx = (x1_grid(2)-x1_grid(1)) * (x2_grid(2)-x2_grid(1));
-area_orig = sum(CI_orig(:)) * dx;
-area_BRS = sum(CI_brs(:)) * dx;
-
-fprintf('\n  C_I area (original):  %.4f\n', area_orig);
-fprintf('  C_I area (BRS-based): %.4f\n', area_BRS);
-fprintf('  Improvement: %.2f%%\n', (area_BRS/area_orig - 1)*100);
+% % Compute areas
+% dx = (x1_grid(2)-x1_grid(1)) * (x2_grid(2)-x2_grid(1));
+% area_orig = sum(CI_orig(:)) * dx;
+% area_BRS = sum(CI_BRS(:)) * dx;
+% 
+% fprintf('  C_I area (original):  %.4f\n', area_orig);
+% fprintf('  C_I area (BRS-based): %.4f\n', area_BRS);
+% fprintf('  Improvement: %.2f%%\n', (area_BRS/area_orig - 1)*100);
 
 %% Step 5: Visualization
-fprintf('\nGenerating figures...\n');
+fprintf('Plotting...\n');
 
+figure(1);
+
+% Trajectory (Original)
+subplot(1,2,1); hold on;
+fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
+fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
+plot([0,0], [-3,3], 'b-', 'LineWidth', 2);
+fill([0,-3,-3,0,0], [0,0,-3,-3,0], [0.8,0.8,1], 'FaceAlpha',0.3, 'EdgeColor','b', 'LineWidth',1.5);
+contour(X1, X2, CI_orig, [0.5,0.5], 'k--', 'LineWidth', 2);
+plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 2);
+plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
+title('Original: $\mathcal{C}_B = \{-x_1 \geq 0, -x_2 \geq 0\}$', 'Interpreter', 'latex', 'FontSize', 13);
+xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
+
+% Trajectory (BRS)
+subplot(1,2,2); hold on;
+fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
+fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
+plot([0,0], [-3,3], 'b-', 'LineWidth', 2);
+
+% Compute h_b_BRS on grid 
+h_b_vals = zeros(size(X1));
+for i = 1:size(X1,1)
+    for j = 1:size(X1,2)
+        h_b_vals(i,j) = h_b_BRS([X1(i,j); X2(i,j)]);
+    end
+end
+
+contourf(X1, X2, h_b_vals >= 0, [0.5,1.5], 'FaceColor', [0.8,0.8,1], 'FaceAlpha', 0.3);
+contour(X1, X2, h_b_vals, [0, 0], 'b-', 'LineWidth', 1.5);
+contour(X1, X2, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 2);
+plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 2);
+plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
+title('BRS-based: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'FontSize', 13);
+xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
+
+sgtitle(sprintf('bCBF-QP Comparison (x_0 = [-2, 0.5])'), 'FontSize', 14);
+
+% Control input comparison
+figure(2);
+hold on;
+plot(t_orig(1:end-1), u_orig, 'b-', 'LineWidth', 1.5);
+plot(t_BRS(1:end-1), u_BRS, 'r--', 'LineWidth', 1.5);
+yline(params.u_min, 'k:', 'LineWidth', 1);
+yline(params.u_max, 'k:', 'LineWidth', 1);
+xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 12);
+ylabel('Control Input $u$', 'Interpreter', 'latex', 'FontSize', 14);
+title('Control Input Comparison', 'FontSize', 13);
+legend('Original', 'BRS-based', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
+xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]);
+grid on;

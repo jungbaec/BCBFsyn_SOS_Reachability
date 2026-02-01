@@ -31,15 +31,18 @@ function [V, k, gamma] = compute_BRS_SOS(params)
 %   h(x) = -x1 >= 0 (safe set)
 %   h_b: backup set C_B = {-x1>=0, -x2>=0}, split as -x1>=0 and -x2>=0
 %
-% Initial V^0:
-%   We use the LQR Lyapunov function V^0 = x'*P*x where P satisfies CARE
-%   Constraints (E.2-5) are feasible for LQR controller, proper choice of s, and small gamma
+% Initial V^0 (considering controller u = -1):
+%  This was a bit complex part as we both want: 
+%  1. \dot{V}^0 <= 0 in the region of {x: V(x) <= gamma}
+%  2. {x: V^0(x) <= gamma} should be the subset of backup set C_B = {-x1>=0,-x2>=0}.
+%  3. V^0 should be polynomial
+%  -> V(x) = x2 + (x1 + 0.5*x2^2 + 2)^2 and gamma = 0 satisfy all.
 % System: Double integrator x_dot = [x2; u], u in [u_min, u_max]
 
 fprintf('  Initializing SOS program...\n');
 
 %% Extract parameters
-T1 = params.T;
+T1 = params.T1;
 u_min = params.u_min;
 u_max = params.u_max;
 N_iter = params.N_iter;
@@ -69,24 +72,13 @@ h_b1 = -x1;
 h_b2 = -x2;
 
 % Control bounds: A_i * k <= b_i
-%   k <= u_max  =>  A_1 = 1, b_1 = u_max
-%   -k <= -u_min  =>  A_2 = -1, b_2 = -u_min
 A = [1; -1];
 b = [u_max; -u_min];
 
-%% Initialize V^0 with LQR Lyapunov function
-% For double integrator: A = [0,1; 0,0], B = [0;1]
-A_sys = [0 1; 0 0];
-B_sys = [0; 1];
-Q = diag([1 1]);
-R = 1;
-[K, P, ~] = lqr(A_sys, B_sys, Q, R);
-
-% V^0 = x'*P*x and k^0 = -Kx
-V_prev = x'*P*x; k_curr = -K*x;
-
-% Initial gamma (will be updated in first gamma-step)
-gamma = 0.5;
+%% Initialize V^0 with proper choice of k, gamma
+V_prev = x2 + (x1 + 0.5*x2^2 + 2)^2; 
+k_curr = -1;
+gamma = 0;
 fprintf('  Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
 %% Solver options
@@ -103,16 +95,10 @@ for j = 1:N_iter
     % Maximize gamma subject to (E.2-5)
     % Output: s3^j, s_{i,6}^j, k^j, gamma^j
     
-    gamma_l = 0;
+    gamma_l = -5;
     gamma_h = 5;
     eps = 1e-3;
 
-    % Store best solution (initialize with current/default polynomials)
-    k_best = k_curr;
-    s3_best = 0.1 + 0*t + 0*x1 + 0*x2;  % Polynomial form
-    s1_6_best = 0.1 + 0*t + 0*x1 + 0*x2;
-    s2_6_best = 0.1 + 0*t + 0*x1 + 0*x2;
-    
     while gamma_h - gamma_l > eps
         gamma_mid = (gamma_l + gamma_h) / 2;
         

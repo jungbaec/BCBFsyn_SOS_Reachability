@@ -1,5 +1,4 @@
 function CI = compute_controlled_invariant_set(X1, X2, k_b, h_b, params)
-%COMPUTE_CONTROLLED_INVARIANT_SET Compute C_I on a grid
 %
 % The controlled invariant set C_I is defined as:
 %   C_I = {x : h(phi_b(tau, x)) >= 0 for all tau in [0,T], and h_b(phi_b(T, x)) >= 0}
@@ -7,9 +6,9 @@ function CI = compute_controlled_invariant_set(X1, X2, k_b, h_b, params)
 % where phi_b is the flow under backup controller k_b.
 %
 % Inputs:
-%   X1, X2    - Grid matrices
+%   X1, X2    - Grid 
 %   k_b       - Backup controller (function handle)
-%   h_b_func  - Backup set constraint h_b(x) >= 0 (function handle)
+%   h_b       - Backup set constraint h_b(x) >= 0 (function handle)
 %   params    - Parameters struct
 %
 % Output:
@@ -46,7 +45,7 @@ for i = 1:n_rows
         % Check backup set at terminal time
         if in_CI
             if h_b(x) < 0
-                in_CI = false;
+                in_CI = 0;
             end
         end
         
