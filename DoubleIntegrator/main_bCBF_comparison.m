@@ -31,7 +31,7 @@ params.deg_k = 2;
 params.deg_s = 2;
 
 %% System: Double Integrator
-% x_dot = [x2; u], x = [position; velocity], u in [-1, 1]
+% x_dot = [x2; u], x = [position; velocity], u in [-u_min, u_max]
 % Safe set: C_S = {x : h(x) = -x1 >= 0}  
 
 %% Step 1: Compute BRS using SOS (Algorithm 1 from Yin et al.)
@@ -80,9 +80,9 @@ fprintf('  Simulating with BRS-based backup set...\n');
 [t_BRS,x_BRS,u_BRS] = simulate_bCBF_QP(x0, t_span, k_p, k_b_BRS, h_b_BRS, params);
 
 %% Step 4: Compute Controlled Invariant Sets
-fprintf('  Computing controlled invariant sets C_I...\n');
+fprintf('Computing controlled invariant sets C_I...\n');
 
-x1_grid = linspace(-3, 0, 200);
+x1_grid = linspace(-3, 0.5, 200);
 x2_grid = linspace(-3, 3, 400);
 [X1, X2] = meshgrid(x1_grid, x2_grid);
 
