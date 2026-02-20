@@ -30,7 +30,7 @@ for i = 1:n_rows
             
             % Integrate 
             if k <= Nd
-                u_b = k_b_TV(tau_k, x);
+                u_b = k_b_TV(tau_k, phi_b);
                 phi_b = phi_b + Delta*[phi_b(2); u_b];
             end
         end
