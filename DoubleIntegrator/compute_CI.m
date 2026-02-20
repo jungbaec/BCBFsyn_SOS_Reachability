@@ -1,4 +1,4 @@
-function CI = compute_controlled_invariant_set(X1, X2, k_b, h_b, params)
+function CI = compute_CI(X1, X2, k_b, h_b, params)
 %
 % The controlled invariant set C_I is defined as:
 %   C_I = {x : h(phi_b(tau, x)) >= 0 for all tau in [0,T], and h_b(phi_b(T, x)) >= 0}
@@ -24,27 +24,27 @@ CI = zeros(n_rows, n_cols);
 for i = 1:n_rows
     for j = 1:n_cols
         x = [X1(i,j); X2(i,j)];
-        
+        phi_b = x;
         in_CI = 1;
         
         % Forward integrate backup flow and check constraints
         for k = 1:Nd+1
-            % Check safe set: h(x) = -x(1) >= 0
-            if x(1) > 0
+            % Check h(phi_b) = -phi_b(1) >= 0
+            if phi_b(1) > 0
                 in_CI = 0;
                 break;
             end
             
-            % Integrate one step except at last point
+            % Integrate 
             if k <= Nd
-                u_b = k_b(x);
-                x = x + Delta * [x(2); u_b];
+                u_b = k_b(phi_b);
+                phi_b = phi_b + Delta*[phi_b(2); u_b];
             end
         end
         
         % Check backup set at terminal time
         if in_CI
-            if h_b(x) < 0
+            if h_b(phi_b) < 0
                 in_CI = 0;
             end
         end

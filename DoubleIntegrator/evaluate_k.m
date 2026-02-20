@@ -2,7 +2,7 @@ function u = evaluate_k(x, k_poly)
 % Evaluate controller k at state x
 %
 % Input:
-%   x      - State [2x1]
+%   x      - State 
 %   k_poly - SOSTOOLS polynomial
 %
 % Output:

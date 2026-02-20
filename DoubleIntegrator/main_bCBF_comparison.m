@@ -11,7 +11,7 @@
 clear; close all; clc;
 
 fprintf('============================================\n');
-fprintf('bCBF-QP Comparison: Original vs BRS-based\n');
+fprintf('bCBF-QP Comparison: Original vs BRS\n');
 fprintf('============================================\n\n');
 
 %% Parameters
@@ -43,13 +43,14 @@ fprintf('(Target set = original backup set)\n\n');
 fprintf('  BRS computation complete.\n');
 fprintf('  gamma = %.4f\n\n', gamma_BRS);
 
+% Display k_BRS_poly
+fprintf('  k_BRS_poly (full polynomial in t, x1, x2)\n');
+sdisplay(k_BRS_poly);
+
 %% Step 2: Define backup sets and controllers
 
-% Original backup set: C_B = {x : h_b(x) >= 0} where h_b = min(-x1, -x2)
-h_b_orig = @(x) min(-x(1), -x(2));
-
-% Original backup controller: k_b = -1 
-k_b_orig = @(x) -1;
+% Original backup set: C_B = {x : -x1 >= 0, -x2 >= 0}
+% (handled internally in simulate_bCBF_QP_orig with split constraints)
 
 % BRS-based backup set: Omega^V_{0,gamma} 
 % h_b_brs(x) = gamma - V(0,x) >= 0
@@ -73,7 +74,7 @@ x0 = [-2; 0.5];
 
 % Simulate with original backup set
 fprintf('  Simulating with original backup set...\n');
-[t_orig,x_orig,u_orig] = simulate_bCBF_QP(x0, t_span, k_p, k_b_orig, h_b_orig, params);
+[t_orig,x_orig,u_orig] = simulate_bCBF_QP_orig(x0, t_span, k_p, params);
 
 % Simulate with BRS-based backup set
 fprintf('  Simulating with BRS-based backup set...\n');
@@ -86,8 +87,8 @@ x1_grid = linspace(-3, 0.5, 200);
 x2_grid = linspace(-3, 3, 400);
 [X1, X2] = meshgrid(x1_grid, x2_grid);
 
-CI_orig = compute_controlled_invariant_set(X1, X2, k_b_orig, h_b_orig, params);
-CI_BRS = compute_controlled_invariant_set(X1, X2, k_b_BRS, h_b_BRS, params);
+CI_orig = compute_CI_orig(X1, X2, params);
+CI_BRS = compute_CI(X1, X2, k_b_BRS, h_b_BRS, params);
 
 % % Compute areas
 % dx = (x1_grid(2)-x1_grid(1)) * (x2_grid(2)-x2_grid(1));
@@ -115,8 +116,8 @@ x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 title('Original: $\mathcal{C}_B = \{-x_1 \geq 0, -x_2 \geq 0\}$', 'Interpreter', 'latex', 'FontSize', 13);
-legend([Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
-       {'$\mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
+legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
+       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
 xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
 
@@ -141,14 +142,14 @@ Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 2);
 x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
-title('BRS-based: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'FontSize', 13);
-legend([Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
-       {'$\mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
+title('BRS: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'FontSize', 13);
+legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
+       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
 xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
 
-sgtitle(sprintf('bCBF-QP Comparison (x_0 = [-2, 0.5])'), 'FontSize', 14);
-exportgraphics(gcf,'Original v.s. BRS_based.pdf')
+sgtitle(sprintf('bCBF-QP Comparison with x_0 = [-2, 0.5] and use k_{b, BRS} as k(0, x)'), 'FontSize', 14);
+exportgraphics(gcf,'Original v.s. BRS.pdf')
 
 % Control input comparison
 figure(2);
@@ -160,6 +161,6 @@ yline(params.u_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 12);
 ylabel('Control Input $u$', 'Interpreter', 'latex', 'FontSize', 14);
 title('Control Input Comparison', 'FontSize', 13);
-legend('Original', 'BRS-based', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
+legend('Original', 'BRS', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
 xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;
 exportgraphics(gcf,'Control input comparison.pdf')

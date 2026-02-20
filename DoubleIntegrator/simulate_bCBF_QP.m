@@ -15,7 +15,7 @@ function [t,x,u] = simulate_bCBF_QP(x0, t_span, k_p, k_b, h_b, params)
 %
 % and Phi_b is the sensitivity matrix satisfying:
 %   d/d_tau Phi_b(tau,x) = F_cl(phi_b(tau,x)) * Phi_b(tau,x),  Phi_b(0,x) = I
-%   F_cl(x) = df_cl/dx,  f_cl(x) = f(x) + g(x)*k_b(x)
+%   F_cl(x) = pdf_cl/pdx,  f_cl(x) = f(x) + g(x)*k_b(x)
 
 dt = params.dt;
 N = length(t_span);
@@ -58,14 +58,15 @@ Phi_b = eye(2);
 phi_b_all(:,1) = phi_b;
 Phi_b_all(:,:,1) = Phi_b;
 
+eps = 1e-3; % Small positive value for numerical gradient 
+
 for j = 1:Nd
     u_b = k_b(phi_b);
     
-    % F_cl = df_cl/dx,  f_cl = [x2; k_b(x)]
-    eps = 1e-3;
-    dk_b_dx1 = (k_b(phi_b + [eps;0]) - k_b(phi_b))/eps;
-    dk_b_dx2 = (k_b(phi_b + [0;eps]) - k_b(phi_b))/eps;
-    F_cl = [0 1; dk_b_dx1 dk_b_dx2];
+    % F_cl = pdf_cl/pdx,  f_cl = [x2; k_b(x)]
+    pdk_b_pdx1 = (k_b(phi_b + [eps;0]) - k_b(phi_b))/eps;
+    pdk_b_pdx2 = (k_b(phi_b + [0;eps]) - k_b(phi_b))/eps;
+    F_cl = [0 1; pdk_b_pdx1 pdk_b_pdx2];
     
     % Integration 
     phi_b = phi_b + Delta*[phi_b(2); u_b];  % phi_b' = f_cl(phi_b)

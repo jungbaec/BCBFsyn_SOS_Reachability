@@ -2,7 +2,7 @@ function v = evaluate_V(x, V_poly)
 % Evaluate storage function V at state x
 %
 % Input:
-%   x      - State [2x1]
+%   x      - State 
 %   V_poly - SOSTOOLS polynomial
 %
 % Output:
