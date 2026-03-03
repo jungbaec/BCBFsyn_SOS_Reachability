@@ -1,254 +1,214 @@
-function [V, k, gamma] = compute_BRS_SOS(params)
-% Implements sosopt1 from slide 5 and Algorithm 1 (iterative method):
-%
-%   sup_{V,k,s} volume(Omega^V_{0,gamma})
-%
-%   s.t. s2, s3, (s4-eps), (s5-eps) in Sigma[t,x]
-%        s_{i,6}, s_{i,7} in Sigma[t,x], for i = 1,...,n_p
-%        k in R^m[t,x], V in R[t,x]
-%
-%   (E.2) -(dV/dt + dV/dx*(f + g*k)) - s2*l(t) + s3*(V - gamma) in Sigma[t,x]
-%   (E.3) s4*h_b(x) + V(T1,x) - gamma in Sigma[x]   (split for -x1 and -x2)
-%   (E.4) s5*h(x) + V(0,x) - gamma in Sigma[x]
-%   (E.5) b_i - A_i*k + s_{i,6}*(V - gamma) - s_{i,7}*l(t) in Sigma[t,x]
-%
-% Algorithm 1 (Iterative method):
-%   Input: V^0 such that (E.2-5) are feasible
-%   for j = 1 : N_iter
-%       gamma-step: decision variables (s, k, gamma)
-%                   Fix V = V^{j-1}, maximize gamma s.t. (E.2-5)
-%                   -> yields (s3^j, s_{i,6}^j, k^j) and gamma^j
-%
-%       V-step: decision variables (s1, s2, s4, s5, s_{i,7}, V)
-%               Fix (gamma = gamma^j, s3 = s3^j, s_{i,6} = s_{i,6}^j, k = k^j)
-%               Maximize feasibility s.t. (E.2-5) and (E.6):
-%               (E.6) -(V(0,x) - gamma^j) + s1(x)*(V^{j-1}(0,x) - gamma^j) in Sigma[x]
-%               -> yields V^j
-%   end for
+function [V, k, gam] = compute_BRS_SOS(params)
+% Implements Algorithm for sosopt1 (iterative method):
 %
 % Notation:
 %   l(t) = t*(T1 - t) >= 0 for t in [0, T1]
 %   h(x) = -x1 >= 0 (safe set)
-%   h_b: backup set C_B = {-x1>=0, -x2>=0}, split as -x1>=0 and -x2>=0
+%   h_b: backup set C_B = {x: -x1 - 2 - 0.5*(x2 + 1)^2 >= 0}
 %
-% Initial V^0 (considering controller u = -1):
-%  This was a bit complex part as we both want: 
-%  1. \dot{V}^0 <= 0 in the region of {x: V(x) <= gamma}
-%  2. {x: V^0(x) <= gamma} should be the subset of backup set C_B = {-x1>=0,-x2>=0}.
-%  3. V^0 should be polynomial
-%  -> V(x) = x2 + (x1 + 0.5*x2^2 + 2)^2 and gamma = 0 satisfy all.
 % System: Double integrator x_dot = [x2; u], u in [u_min, u_max]
 
-fprintf('  Initializing SOS program...\n');
+fprintf('Initializing SOS program...\n');
 
-%% Extract parameters
-T1 = params.T1;
-u_min = params.u_min;
-u_max = params.u_max;
-N_iter = params.N_iter;
-deg_V = params.deg_V;
-deg_k = params.deg_k;
-deg_s = params.deg_s;
+%% Parameters
+T1      = params.T1;
+u_min   = params.u_min;
+u_max   = params.u_max;
+N_iter  = params.N_iter;
+deg_V   = params.deg_V;
+deg_k   = params.deg_k;
+deg_s   = params.deg_s;
 eps_sos = 1e-4;
+bis_tol = 1e-3;
 
-%% Define polynomial variables
+%% Polynomial variables & system
 pvar t x1 x2 real;
 x = [x1; x2];
-
-%% System dynamics (double integrator)
 f = [x2; 0];
 g = [0; 1];
-
-%% Constraint functions
-
-% l(t) = t*(T1 - t) >= 0 for t in [0, T1]
-l_t = t * (T1 - t);
-
-% Safe set: h(x) = -x1 >= 0
-h = -x1;
-
-% Backup set: split into -x1 >= 0 and -x2 >= 0
-h_b1 = -x1;
-h_b2 = -x2;
+l_t = t * (T1 - t);    % nonnegative on [0, T1]
+h = -x1;               
+h_b = -x1 - 2 - 0.5*(x2 + 1)^2; 
 
 % Control bounds: A_i * k <= b_i
 A = [1; -1];
 b = [u_max; -u_min];
 
-%% Initialize V^0 with proper choice of k, gamma
-V_prev = x2 + (x1 + 0.5*x2^2 + 2)^2; 
-k_curr = -1;
-gamma = 0;
-fprintf('  Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
+%% Initialize with V^0 = -h_b (with k = -1, gam = 0)
+V = x1 + 2 + 0.5*(x2 + 1)^2;
+gam_list = [];
 
 %% Solver options
-opts.solver = 'sedumi'; % 'mosek' also possible
+opts.solver  = 'sedumi';
 opts.verbose = 0;
+fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
-%% Algorithm 1: Iterative method
+%% Algorithm 1
 for j = 1:N_iter
-    fprintf('  Iteration %d:\n', j);
+    fprintf('Iteration %d:\n', j);
     
     %% ==================== gamma-step ====================
-    % Decision variables: (s, k, gamma)
-    % Fix V = V^{j-1}
-    % Maximize gamma subject to (E.2-5)
-    % Output: s3^j, s_{i,6}^j, k^j, gamma^j
+    % Fix V, bisect over gamma
+    % Decision variables: k, s, gamma
+    % Fixed after solve: k, s3, s7, s9_i -> passed to V-step
     
-    gamma_l = -5;
-    gamma_h = 5;
-    eps = 1e-3;
-
-    while gamma_h - gamma_l > eps
-        gamma_mid = (gamma_l + gamma_h) / 2;
+    gam_l = -5;  gam_h = 5;
+    
+    pdVpdt = diff(V, t);
+    pdVpdx = [diff(V, x1), diff(V, x2)];
+    V_T1 = subs(V, t, T1);
+    V_0  = subs(V, t, 0);
+    
+    while gam_h - gam_l > bis_tol
+        gam_m = (gam_l + gam_h) / 2;
         
         prog = sosprogram([t; x]);
         
-        % Decision variables for gamma-step
+        % k polynomial
         [prog, k_var] = sospolyvar(prog, monomials([t; x], 0:deg_k), 'wscoeff');
         
         % s2, s3 in Sigma[t,x]
         [prog, s2] = sossosvar(prog, monomials([t; x], 0:deg_s));
         [prog, s3] = sossosvar(prog, monomials([t; x], 0:deg_s));
         
-        % (s4 - eps) in Sigma[x] for each backup constraint
-        [prog, s4_1] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-        [prog, s4_2] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-        prog = sosineq(prog, s4_1 - eps_sos);
-        prog = sosineq(prog, s4_2 - eps_sos);
+        % (s4 - eps) in Sigma[x] 
+        [prog, s4] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+        prog = sosineq(prog, s4 - eps_sos);
         
         % (s5 - eps) in Sigma[x]
         [prog, s5] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
         prog = sosineq(prog, s5 - eps_sos);
         
-        % s_{i,6}, s_{i,7} in Sigma[t,x]
-        [prog, s1_6] = sossosvar(prog, monomials([t; x], 0:deg_s));
-        [prog, s1_7] = sossosvar(prog, monomials([t; x], 0:deg_s));
-        [prog, s2_6] = sossosvar(prog, monomials([t; x], 0:deg_s));
-        [prog, s2_7] = sossosvar(prog, monomials([t; x], 0:deg_s));
+        % s6, s7 in Sigma[t,x]  
+        [prog, s6] = sossosvar(prog, monomials([t; x], 0:deg_s));
+        [prog, s7] = sossosvar(prog, monomials([t; x], 0:deg_s));
+
+        % s8 in Sigma[x] 
+        [prog, s8] = sossosvar(prog, monomials(x, 0:deg_s));
         
-        % (E.2) Dissipation: -(dV/dt + dV/dx*(f+gk)) - s2*l(t) + s3*(V-gamma) in SOS
-        pdV_pdt = diff(V_prev, t);
-        pdV_pdx = [diff(V_prev, x1) diff(V_prev, x2)];
-        dV_dt = pdV_pdt + pdV_pdx*(f + g*k_var);
+        % s9_i, s10_i in Sigma[t,x] 
+        [prog, s9_1] = sossosvar(prog, monomials([t; x], 0:deg_s));
+        [prog, s10_1] = sossosvar(prog, monomials([t; x], 0:deg_s));
+        [prog, s9_2] = sossosvar(prog, monomials([t; x], 0:deg_s));
+        [prog, s10_2] = sossosvar(prog, monomials([t; x], 0:deg_s));
         
-        constr_E2 = -dV_dt - s2*l_t + s3*(V_prev - gamma_mid);
-        prog = sosineq(prog, constr_E2);
+        % (E.2) Dissipation
+        Vdot = pdVpdt + pdVpdx*(f + g*k_var);
+        prog = sosineq(prog, -Vdot - s2*l_t + s3*(V - gam_m));
         
-        % (E.3) Terminal: s4*h_b + V(T1,x) - gamma in SOS (split)
-        V_at_T1 = subs(V_prev, t, T1);
-        prog = sosineq(prog, s4_1*h_b1 + V_at_T1 - gamma_mid);
-        prog = sosineq(prog, s4_2*h_b2 + V_at_T1 - gamma_mid);
+        % (E.3) 
+        prog = sosineq(prog, s4*h_b + V_T1 - gam_m);
         
-        % (E.4) Safe set: s5*h + V(0,x) - gamma in SOS
-        V_at_0 = subs(V_prev, t, 0);
-        prog = sosineq(prog, s5*h + V_at_0 - gamma_mid);
+        % (E.4) 
+        prog = sosineq(prog, s5*h + V_0 - gam_m);
         
-        % (E.5) Control bounds: b_i - A_i*k + s_{i,6}*(V-gamma) - s_{i,7}*l(t) in SOS
-        prog = sosineq(prog, b(1) - A(1)*k_var + s1_6*(V_prev - gamma_mid) - s1_7*l_t);
-        prog = sosineq(prog, b(2) - A(2)*k_var + s2_6*(V_prev - gamma_mid) - s2_7*l_t);
+        % (E.5) 
+        prog = sosineq(prog, -(V_0 - gam_m) - s6*l_t + s7*(V - gam_m));
+
+        % (E.6)
+        prog = sosineq(prog, -(V_0 - gam_m) - s8*h_b);
+
+        % (E.7) Control bounds
+        prog = sosineq(prog, b(1) - A(1)*k_var + s9_1*(V - gam_m) - s10_1*l_t);
+        prog = sosineq(prog, b(2) - A(2)*k_var + s9_2*(V - gam_m) - s10_2*l_t);
         
-        % Solve
         [prog_sol, info] = sossolve(prog, opts);
         
-        if info.feasratio > 0
-            gamma_l = gamma_mid;
-            k_best = sosgetsol(prog_sol, k_var);
-            s3_best = sosgetsol(prog_sol, s3);
-            s1_6_best = sosgetsol(prog_sol, s1_6);
-            s2_6_best = sosgetsol(prog_sol, s2_6);
+        is_pinf = info.pinf;
+        is_dinf = info.dinf;
+        feasrat = info.feasratio;
+        if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+            gam_l = gam_m;
+            k = sosgetsol(prog_sol, k_var);
+            s3_fix = sosgetsol(prog_sol, s3);
+            s7_fix = sosgetsol(prog_sol, s7);
+            s9_1_fix = sosgetsol(prog_sol, s9_1);
+            s9_2_fix = sosgetsol(prog_sol, s9_2);
         else
-            gamma_h = gamma_mid;
+            gam_h = gam_m;
         end
     end
     
-    gamma = gamma_l;
-    k_curr = k_best;
-    s3_j = s3_best;
-    s1_6_j = s1_6_best;
-    s2_6_j = s2_6_best;
-    
-    fprintf('    gamma-step: gamma^%d = %.4f\n', j, gamma);
+    gam = gam_l;
+    gam_list = [gam_list gam];
+    fprintf('gamma-step: gamma^%d = %.4f\n', j, gam);
     
     %% ==================== V-step ====================
-    % Decision variables: (s1, s2, s4, s5, s_{i,7}, V)
-    % Fix: gamma = gamma^j, s3 = s3^j, s_{i,6} = s_{i,6}^j, k = k^j
-    % Constraints: (E.2-5) and (E.6)
-    % Output: V^j
+    % Fix: k, gamma, s3_fix, s7_fix, s9_1_fix, s9_2_fix
+    % Decision variables: V_new, s1, s2, s4_1, s4_2, s5, s6, s8, s10_i
     
     prog = sosprogram([t; x]);
     
-    % Decision variable: V
-    [prog, V_var] = sospolyvar(prog, monomials([t; x], 0:deg_V), 'wscoeff');
-    
-    % s1 in Sigma[x] (for E.6)
+    % V polynomial
+    [prog, V_new] = sospolyvar(prog, monomials([t; x], 0:deg_V), 'wscoeff');
+
+    % s1 in Sigma[x]
     [prog, s1] = sossosvar(prog, monomials(x, 0:deg_s));
-    
+
     % s2 in Sigma[t,x]
     [prog, s2] = sossosvar(prog, monomials([t; x], 0:deg_s));
     
-    % (s4 - eps) in Sigma[x]
-    [prog, s4_1] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-    [prog, s4_2] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-    prog = sosineq(prog, s4_1 - eps_sos);
-    prog = sosineq(prog, s4_2 - eps_sos);
+    % (s4 - eps) in Sigma[x] 
+    [prog, s4] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+    prog = sosineq(prog, s4 - eps_sos);
     
     % (s5 - eps) in Sigma[x]
     [prog, s5] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
     prog = sosineq(prog, s5 - eps_sos);
     
-    % s_{i,7} in Sigma[t,x]
-    [prog, s1_7] = sossosvar(prog, monomials([t; x], 0:deg_s));
-    [prog, s2_7] = sossosvar(prog, monomials([t; x], 0:deg_s));
+    % s6 in Sigma[t,x]
+    [prog, s6] = sossosvar(prog, monomials([t; x], 0:deg_s));
+
+    % s8 in Sigma[x] (split)
+    [prog, s8] = sossosvar(prog, monomials(x, 0:deg_s));
+
+    % s10_i in Sigma[t,x]
+    [prog, s10_1] = sossosvar(prog, monomials([t; x], 0:deg_s));
+    [prog, s10_2] = sossosvar(prog, monomials([t; x], 0:deg_s));
     
-    % (E.2) with fixed k = k^j, s3 = s3^j
-    pdV_pdt = diff(V_var, t);
-    pdV_pdx = [diff(V_var, x1) diff(V_var, x2)]; 
-    dV_dt = pdV_pdt + pdV_pdx*(f + g*k_curr);
+    % (E.2) Dissipation 
+    pdV_newpdt = diff(V_new, t);
+    pdV_newpdx = [diff(V_new, x1) diff(V_new, x2)];
+    V_newdot = pdV_newpdt + pdV_newpdx*(f + g*k);
+    prog = sosineq(prog, -V_newdot - s2*l_t + s3_fix*(V_new - gam));
     
-    constr_E2 = -dV_dt - s2*l_t + s3_j*(V_var - gamma);  
-    prog = sosineq(prog, constr_E2);
+    % (E.3) 
+    V_new_T1 = subs(V_new, t, T1);
+    prog = sosineq(prog, s4*h_b + V_new_T1 - gam);
     
-    % (E.3) Terminal constraint
-    V_var_at_T1 = subs(V_var, t, T1);
-    prog = sosineq(prog, s4_1*h_b1 + V_var_at_T1 - gamma);
-    prog = sosineq(prog, s4_2*h_b2 + V_var_at_T1 - gamma);
+    % (E.4) 
+    V_new_0 = subs(V_new, t, 0);
+    prog = sosineq(prog, s5*h + V_new_0 - gam);
     
-    % (E.4) Safe set constraint
-    V_var_at_0 = subs(V_var, t, 0);
-    prog = sosineq(prog, s5*h + V_var_at_0 - gamma);
+    % (E.5) 
+    prog = sosineq(prog, -(V_new_0 - gam) - s6*l_t + s7_fix*(V_new - gam));
+
+    % (E.6)
+    prog = sosineq(prog, -(V_new_0 - gam) - s8*h_b);
     
-    % (E.5) Control bounds with fixed k = k^j, s_{i,6} = s_{i,6}^j
-    prog = sosineq(prog, b(1) - A(1)*k_curr + s1_6_j*(V_var - gamma) - s1_7*l_t);
-    prog = sosineq(prog, b(2) - A(2)*k_curr + s2_6_j*(V_var - gamma) - s2_7*l_t);
+    % (E.7) Control bounds 
+    prog = sosineq(prog, b(1) - A(1)*k + s9_1_fix*(V_new - gam) - s10_1*l_t);
+    prog = sosineq(prog, b(2) - A(2)*k + s9_2_fix*(V_new - gam) - s10_2*l_t);
     
-    % (E.6) Containment: -(V(0,x) - gamma^j) + s1*(V^{j-1}(0,x) - gamma^j) in SOS
-    V_prev_at_0 = subs(V_prev, t, 0);
-    constr_E6 = -(V_var_at_0 - gamma) + s1*(V_prev_at_0 - gamma);
-    prog = sosineq(prog, constr_E6);
+    % (E.8)
+    V_0 = subs(V, t, 0);
+    prog = sosineq(prog, -(V_new_0 - gam) + s1*(V_0 - gam));
     
-    % Solve V-step
     [prog_sol, info] = sossolve(prog, opts);
     
-    if info.feasratio > 0
-        V_curr = sosgetsol(prog_sol, V_var);
-        fprintf('    V-step: V^%d updated successfully\n', j);
+    is_pinf = info.pinf;
+    is_dinf = info.dinf;
+    feasrat = info.feasratio;
+    if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+        V = sosgetsol(prog_sol, V_new);
+        fprintf('V-step: V^%d updated\n', j);
     else
-        V_curr = V_prev;
-        fprintf('    V-step: infeasible, keeping V^%d\n', j-1);
+        fprintf('V-step: infeasible, keeping V^%d\n', j-1);
     end
-    
-    % Update V_prev for next iteration
-    V_prev = V_curr;
-    
     fprintf('\n');
 end
 
-%% Output
-V = V_curr;
-k = k_curr;
-
-fprintf('  Algorithm 1 complete.\n');
-fprintf('  Final gamma = %.4f\n', gamma);
-
+fprintf('Algorithm 1 complete.\n');
+fprintf('List of gamma values = \n');
+disp(gam_list);
 end
