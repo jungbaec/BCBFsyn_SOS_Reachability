@@ -1,0 +1,39 @@
+function CI = compute_CI_13(X1, X3, k_b, h_b, params)
+% C_I on x1-x3 slice (x2=0, x4=0), time-invariant k_b
+
+T = params.T;
+Nd = params.N_discretize;
+bds = [params.x1_b; params.x2_b; params.x3_b; params.x4_b];
+
+[n_rows, n_cols] = size(X1);
+CI = zeros(n_rows, n_cols);
+
+tau_grid = linspace(0, T, Nd+1);
+
+for i = 1:n_rows
+    for j = 1:n_cols
+        x = [X1(i,j); 0; X3(i,j); 0];
+        
+        % Integrate backup flow (ode45)
+        [~, phi_b] = ode45(@(tt,xx) fcl_backup(xx, k_b), tau_grid, x, params.ode_opts);
+        in_CI = 1;
+        for k = 1:size(phi_b,1)
+            if any(bds.^2 - phi_b(k,:)'.^2 < 0)
+                in_CI = 0; 
+                break;
+            end
+        end
+        
+        if in_CI && h_b(phi_b(end,:)') < 0
+            in_CI = 0;
+        end
+        
+        CI(i,j) = in_CI;
+    end
+end
+end
+
+function dxdt = fcl_backup(x, k_b)
+[f, g] = pendubot_fg(x);
+dxdt = f + g*k_b(x);
+end
