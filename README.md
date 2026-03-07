@@ -9,6 +9,6 @@ Input constraint U = [-1, 1], safe set C_S = {x : -x1 >= 0}, backup set C_B = {x
 # Update (3/3): Updated the overleaf document (main.tex) and also updated the corresponding code. Previous works on double integrator is seperated in DoubleIntegrator_prev folder.
 
 # Update (3/6): Updated the pendubot simulation code. This need to be double checked.
-# Update (3/7): Updated the double integrator to add plot on different initial point (previous: x_0 = [-2; 0.5], additional: x_0 = [-2.5; -0.5].
+# Update (3/7): Updated the double integrator to add plot on different initial point (previous: x_0 = [-2; 0.5], additional: x_0 = [-2.5; -0.5])
 
 
