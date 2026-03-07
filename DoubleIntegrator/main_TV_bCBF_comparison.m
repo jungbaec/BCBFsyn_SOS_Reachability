@@ -72,6 +72,7 @@ t_span = 0:params.dt:T_sim;
 
 % Initial condition
 x0 = [-2; 0.5];
+% x0 = [-2.5; -0.5];
 
 % Simulate with original backup set
 fprintf('Simulating with original backup set...\n');
@@ -147,7 +148,7 @@ legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
 xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
 
-sgtitle('The bCBF-QP Comparison with x_0 = [-2, 0.5]', 'FontSize', 12);
+sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
 exportgraphics(gcf,'Original v.s. BRS-TV.pdf')
 
 % Control input comparison
