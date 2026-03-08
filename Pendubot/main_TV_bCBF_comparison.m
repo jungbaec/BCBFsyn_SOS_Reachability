@@ -34,8 +34,8 @@ params.x4_b = 1.5;
 % SOS parameters (for BRS computation)
 params.N_iter = 5;
 params.deg_V = 4; 
-params.deg_k = 2;
-params.deg_s = 2;
+params.deg_k = 4;
+params.deg_s = 4;
 
 %% System: Pendubot, Original backup set and controllers
 % Linearization at origin
@@ -64,8 +64,9 @@ for ii = 1:4
     c_safe(ii) = bds(ii)^2 / (ei'*Pinv*ei);
 end
 
+c = 1e-3;
 params.P = P;
-params.c = 1e-3;
+params.c = c;
 
 h_b_orig = @(x) c - x(:)'*P*x(:);
 k_b_orig = @(x) max(params.u_min, min(params.u_max, -K*x(:)));
