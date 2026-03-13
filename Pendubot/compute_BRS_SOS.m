@@ -59,7 +59,7 @@ V = x'*P*x - c;
 gam_list = [];
 
 %% Solver options
-opts.solver  = 'sedumi';
+opts.solver  = 'mosek';
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 

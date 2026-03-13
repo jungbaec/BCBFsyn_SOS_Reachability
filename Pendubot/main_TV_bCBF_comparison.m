@@ -32,10 +32,10 @@ params.x3_b = 0.8;
 params.x4_b = 1.5;
 
 % SOS parameters (for BRS computation)
-params.N_iter = 5;
-params.deg_V = 4; 
-params.deg_k = 4;
-params.deg_s = 4;
+params.N_iter = 10;
+params.deg_V = 6; 
+params.deg_k = 1;
+params.deg_s = 2;
 
 %% System: Pendubot, Original backup set and controllers
 % Linearization at origin
@@ -85,10 +85,11 @@ sdisplay(V_BRS);
 fprintf('k_BRS\n');
 sdisplay(k_BRS);
 
+save("BRS_SOS_result.mat", "V_BRS", "k_BRS", "gam_BRS");
+load("BRS_SOS_result.mat");
+
 h_b_BRS = @(x) gam_BRS - evaluate_V(x(:), V_BRS);
 k_b_BRS = @(tau, x) evaluate_TV_k(tau, x(:), k_BRS);
-
-save("BRS_SOS_result.mat", "V_BRS", "k_BRS", "gam_BRS");
 
 %% Simulate with bCBF-QP
 fprintf('Simulating trajectories with bCBF-QP...\n');
