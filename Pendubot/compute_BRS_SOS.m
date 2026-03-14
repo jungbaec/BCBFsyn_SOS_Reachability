@@ -42,8 +42,8 @@ l_t = t * (T1 - t);
 % Safe set: h_i(x) = xi_b^2 - xi^2 >= 0 <-> |xi| <= xi_b
 x1b = params.x1_b;  x2b = params.x2_b;
 x3b = params.x3_b;  x4b = params.x4_b;
-h = [x1b^2 - x1^2;  x2b^2 - x2^2;  x3b^2 - x3^2;  x4b^2 - x4^2];
-N_h = 4;
+h1 = x1b^2 - x1^2; h2 = x2b^2 - x2^2;
+h3 = x3b^2 - x3^2; h4 = x4b^2 - x4^2;
 
 % Backup set: h_b(x) = c - x'*P*x >= 0
 P = params.P;
@@ -68,10 +68,10 @@ for j = 1:N_iter
     fprintf('Iteration %d:\n', j);
     
     %% ==================== gamma-step ====================
-    gam_l = -5;  gam_h = 5;
+    gam_l = -10;  gam_h = 10;
     
     pdVpdt = diff(V, t);
-    pdVpdx = [diff(V, x1), diff(V, x2), diff(V, x3), diff(V, x4)];
+    pdVpdx = [diff(V, x1) diff(V, x2) diff(V, x3) diff(V, x4)];
     V_T1 = subs(V, t, T1);
     V_0  = subs(V, t, 0);
     
@@ -92,11 +92,14 @@ for j = 1:N_iter
         prog = sosineq(prog, s4 - eps_sos);
         
         % (s5_i - eps) in Sigma[x], one per safe set constraint
-        s5 = cell(N_h, 1);
-        for ii = 1:N_h
-            [prog, s5{ii}] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-            prog = sosineq(prog, s5{ii} - eps_sos);
-        end
+        [prog, s5_1] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+        [prog, s5_2] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+        [prog, s5_3] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+        [prog, s5_4] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+        prog = sosineq(prog, s5_1 - eps_sos);
+        prog = sosineq(prog, s5_2 - eps_sos);
+        prog = sosineq(prog, s5_3 - eps_sos);
+        prog = sosineq(prog, s5_4 - eps_sos);
         
         % s6, s7 in Sigma[t,x]  
         [prog, s6] = sossosvar(prog, monomials([t; x], 0:deg_s));
@@ -118,10 +121,11 @@ for j = 1:N_iter
         % (E.3) 
         prog = sosineq(prog, s4*h_b + V_T1 - gam_m);
         
-        % (E.4) one per safe set constraint
-        for ii = 1:N_h
-            prog = sosineq(prog, s5{ii}*h(ii) + V_0 - gam_m);
-        end
+        % (E.4), one per safe set constraint
+        prog = sosineq(prog, s5_1*h1 + V_0 - gam_m);
+        prog = sosineq(prog, s5_2*h2 + V_0 - gam_m);
+        prog = sosineq(prog, s5_3*h3 + V_0 - gam_m);
+        prog = sosineq(prog, s5_4*h4 + V_0 - gam_m);
         
         % (E.5) 
         prog = sosineq(prog, -(V_0 - gam_m) - s6*l_t + s7*(V - gam_m));
@@ -171,11 +175,14 @@ for j = 1:N_iter
     prog = sosineq(prog, s4 - eps_sos);
     
     % (s5_i - eps) in Sigma[x]
-    s5 = cell(N_h, 1);
-    for ii = 1:N_h
-        [prog, s5{ii}] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
-        prog = sosineq(prog, s5{ii} - eps_sos);
-    end
+    [prog, s5_1] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+    [prog, s5_2] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+    [prog, s5_3] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+    [prog, s5_4] = sospolyvar(prog, monomials(x, 0:deg_s), 'wscoeff');
+    prog = sosineq(prog, s5_1 - eps_sos);
+    prog = sosineq(prog, s5_2 - eps_sos);
+    prog = sosineq(prog, s5_3 - eps_sos);
+    prog = sosineq(prog, s5_4 - eps_sos);
     
     % s6 in Sigma[t,x]
     [prog, s6] = sossosvar(prog, monomials([t; x], 0:deg_s));
@@ -189,7 +196,7 @@ for j = 1:N_iter
     
     % (E.2) Dissipation 
     pdV_newpdt = diff(V_new, t);
-    pdV_newpdx = [diff(V_new, x1), diff(V_new, x2), diff(V_new, x3), diff(V_new, x4)];
+    pdV_newpdx = [diff(V_new, x1) diff(V_new, x2) diff(V_new, x3) diff(V_new, x4)];
     V_newdot = pdV_newpdt + pdV_newpdx*(f + g*k);
     prog = sosineq(prog, -V_newdot - s2*l_t + s3_fix*(V_new - gam));
     
@@ -199,9 +206,10 @@ for j = 1:N_iter
     
     % (E.4) 
     V_new_0 = subs(V_new, t, 0);
-    for ii = 1:N_h
-        prog = sosineq(prog, s5{ii}*h(ii) + V_new_0 - gam);
-    end
+    prog = sosineq(prog, s5_1*h1 + V_new_0 - gam_m);
+    prog = sosineq(prog, s5_2*h2 + V_new_0 - gam_m);
+    prog = sosineq(prog, s5_3*h3 + V_new_0 - gam_m);
+    prog = sosineq(prog, s5_4*h4 + V_new_0 - gam_m);
     
     % (E.5) 
     prog = sosineq(prog, -(V_new_0 - gam) - s6*l_t + s7_fix*(V_new - gam));

@@ -32,9 +32,9 @@ params.x3_b = 0.8;
 params.x4_b = 1.5;
 
 % SOS parameters (for BRS computation)
-params.N_iter = 10;
-params.deg_V = 6; 
-params.deg_k = 1;
+params.N_iter = 5;
+params.deg_V = 4; 
+params.deg_k = 3;
 params.deg_s = 2;
 
 %% System: Pendubot, Original backup set and controllers
