@@ -55,7 +55,7 @@ for j = 1:N_iter
     gam_l = -5;  gam_h = 5;
     
     pdVpdt = diff(V, t);
-    pdVpdx = [diff(V, x1), diff(V, x2)];
+    pdVpdx = [diff(V, x1) diff(V, x2)];
     V_T1 = subs(V, t, T1);
     V_0  = subs(V, t, 0);
     
