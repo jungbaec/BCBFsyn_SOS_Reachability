@@ -5,7 +5,7 @@ T = params.T;
 Nd = params.N_discretize;
 bds = [params.x1_b; params.x2_b; params.x3_b; params.x4_b];
 
-[n_rows, n_cols] = size(X1);
+[n_rows, n_cols] = size(X2);
 CI = zeros(n_rows, n_cols);
 
 tau_grid = linspace(0, T, Nd+1);

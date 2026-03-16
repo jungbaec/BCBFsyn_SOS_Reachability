@@ -90,8 +90,7 @@ b_ineq(row) = grad_hb*Phi_b_T*f_x + alpha_b(h_b_T);
 %% Solve QP
 H = 1; f = -u_p;
 options = optimoptions('quadprog', 'Display', 'off');
-u_opt = quadprog(H, f, A_ineq, b_ineq, [], [], u_min, u_max, [], options);
-u_safe = u_opt;
+u_safe = quadprog(H, f, A_ineq, b_ineq, [], [], u_min, u_max, [], options);
 end
 
 function dz = backup_ode(z, k_b, n)

@@ -33,8 +33,8 @@ params.x4_b = 1.5;
 
 % SOS parameters (for BRS computation)
 params.N_iter = 5;
-params.deg_V = 4; 
-params.deg_k = 3;
+params.deg_V = 2; 
+params.deg_k = 1;
 params.deg_s = 2;
 
 %% System: Pendubot, Original backup set and controllers
@@ -55,13 +55,13 @@ P = lyap(Acl', eye(4));
 % Maximum c to satisfy Cb is subset of {x: u_min <= -Kx <= u_max}
 Pinv = inv(P);
 bds = [params.x1_b; params.x2_b; params.x3_b; params.x4_b];
-c_sat = 1 / (K * Pinv * K');
+c_sat = 1 / (K * Pinv * K'); % u_max = 1
 
 % Maximum c to satisfy Cb is subset of Cs
 c_safe = zeros(4,1);
-for ii = 1:4
-    ei = zeros(4,1); ei(ii) = 1;
-    c_safe(ii) = bds(ii)^2 / (ei'*Pinv*ei);
+for i = 1:4
+    e = zeros(4,1); e(i) = 1;
+    c_safe(i) = bds(i)^2 / (e'*Pinv*e);
 end
 
 c = 1e-3;
@@ -138,9 +138,9 @@ subplot(1,2,1); hold on;
 Cs_orig = fill([-x1b,x1b,x1b,-x1b], [-x3b,-x3b,x3b,x3b], [0.9,1,0.9], 'EdgeColor','none');
 
 h_b_orig_vals = zeros(size(X1));
-for ii = 1:size(X1,1)
+for i = 1:size(X1,1)
     for jj = 1:size(X1,2)
-        h_b_orig_vals(ii,jj) = h_b_orig([X1(ii,jj); 0; X3(ii,jj); 0]);
+        h_b_orig_vals(i,jj) = h_b_orig([X1(i,jj); 0; X3(i,jj); 0]);
     end
 end
 [~, Cb_orig] = contour(X1, X3, h_b_orig_vals, [0,0], 'b-', 'LineWidth', 1.5);
@@ -159,9 +159,9 @@ subplot(1,2,2); hold on;
 Cs_BRS = fill([-x1b,x1b,x1b,-x1b], [-x3b,-x3b,x3b,x3b], [0.9,1,0.9], 'EdgeColor','none');
 
 h_b_BRS_vals = zeros(size(X1));
-for ii = 1:size(X1,1)
+for i = 1:size(X1,1)
     for jj = 1:size(X1,2)
-        h_b_BRS_vals(ii,jj) = h_b_BRS([X1(ii,jj); 0; X3(ii,jj); 0]);
+        h_b_BRS_vals(i,jj) = h_b_BRS([X1(i,jj); 0; X3(i,jj); 0]);
     end
 end
 [~, Cb_BRS] = contour(X1, X3, h_b_BRS_vals, [0,0], 'b-', 'LineWidth', 1.5);
@@ -187,9 +187,9 @@ subplot(1,2,1); hold on;
 Cs_orig = fill([-x2b,x2b,x2b,-x2b], [-x4b,-x4b,x4b,x4b], [0.9,1,0.9], 'EdgeColor','none');
 
 h_b_orig_vals_24 = zeros(size(X2));
-for ii = 1:size(X2,1)
+for i = 1:size(X2,1)
     for jj = 1:size(X2,2)
-        h_b_orig_vals_24(ii,jj) = h_b_orig([0; X2(ii,jj); 0; X4(ii,jj)]);
+        h_b_orig_vals_24(i,jj) = h_b_orig([0; X2(i,jj); 0; X4(i,jj)]);
     end
 end
 [~, Cb_orig] = contour(X2, X4, h_b_orig_vals_24, [0,0], 'b-', 'LineWidth', 1.5);
@@ -208,9 +208,9 @@ subplot(1,2,2); hold on;
 Cs_BRS = fill([-x2b,x2b,x2b,-x2b], [-x4b,-x4b,x4b,x4b], [0.9,1,0.9], 'EdgeColor','none');
 
 h_b_BRS_vals_24 = zeros(size(X2));
-for ii = 1:size(X2,1)
+for i = 1:size(X2,1)
     for jj = 1:size(X2,2)
-        h_b_BRS_vals_24(ii,jj) = h_b_BRS([0; X2(ii,jj); 0; X4(ii,jj)]);
+        h_b_BRS_vals_24(i,jj) = h_b_BRS([0; X2(i,jj); 0; X4(i,jj)]);
     end
 end
 [~, Cb_BRS] = contour(X2, X4, h_b_BRS_vals_24, [0,0], 'b-', 'LineWidth', 1.5);

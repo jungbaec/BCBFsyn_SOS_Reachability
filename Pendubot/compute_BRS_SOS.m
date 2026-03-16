@@ -206,10 +206,10 @@ for j = 1:N_iter
     
     % (E.4) 
     V_new_0 = subs(V_new, t, 0);
-    prog = sosineq(prog, s5_1*h1 + V_new_0 - gam_m);
-    prog = sosineq(prog, s5_2*h2 + V_new_0 - gam_m);
-    prog = sosineq(prog, s5_3*h3 + V_new_0 - gam_m);
-    prog = sosineq(prog, s5_4*h4 + V_new_0 - gam_m);
+    prog = sosineq(prog, s5_1*h1 + V_new_0 - gam);
+    prog = sosineq(prog, s5_2*h2 + V_new_0 - gam);
+    prog = sosineq(prog, s5_3*h3 + V_new_0 - gam);
+    prog = sosineq(prog, s5_4*h4 + V_new_0 - gam);
     
     % (E.5) 
     prog = sosineq(prog, -(V_new_0 - gam) - s6*l_t + s7_fix*(V_new - gam));
