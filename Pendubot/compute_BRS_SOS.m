@@ -59,7 +59,7 @@ V = x'*P*x - c;
 gam_list = [];
 
 %% Solver options
-opts.solver  = 'mosek';
+opts.solver  = 'sedumi';
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
@@ -68,7 +68,7 @@ for j = 1:N_iter
     fprintf('Iteration %d:\n', j);
     
     %% ==================== gamma-step ====================
-    gam_l = -10;  gam_h = 10;
+    gam_l = -5;  gam_h = 5;
     
     pdVpdt = diff(V, t);
     pdVpdx = [diff(V, x1) diff(V, x2) diff(V, x3) diff(V, x4)];
