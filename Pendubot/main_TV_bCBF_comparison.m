@@ -26,16 +26,16 @@ params.alpha_b = @(r) 3*r;  % Class K_inf function for h_b
 params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-8);
 
 % Safe set (box)
-params.x1_b = 0.8;
-params.x2_b = 1.5;
-params.x3_b = 0.8;
-params.x4_b = 1.5;
+params.x1_b = 0.6;
+params.x2_b = 3;
+params.x3_b = 0.6;
+params.x4_b = 3;
 
 % SOS parameters (for BRS computation)
 params.N_iter = 5;
-params.deg_V = 2; 
-params.deg_k = 1;
-params.deg_s = 2;
+params.deg_V = 4; 
+params.deg_k = 4;
+params.deg_s = 4;
 
 %% System: Pendubot, Original backup set and controllers
 % Linearization at origin
@@ -55,7 +55,7 @@ P = lyap(Acl', eye(4));
 % Maximum c to satisfy Cb is subset of {x: u_min <= -Kx <= u_max}
 Pinv = inv(P);
 bds = [params.x1_b; params.x2_b; params.x3_b; params.x4_b];
-c_sat = 1 / (K * Pinv * K'); % u_max = 1
+c_sat = 1 / (K *Pinv*K'); % u_max = 1
 
 % Maximum c to satisfy Cb is subset of Cs
 c_safe = zeros(4,1);
@@ -64,7 +64,7 @@ for i = 1:4
     c_safe(i) = bds(i)^2 / (e'*Pinv*e);
 end
 
-c = 1e-3;
+c = 0.001;
 params.P = P;
 params.c = c;
 
@@ -108,27 +108,26 @@ fprintf('Simulating with BRS-TV backup set...\n');
 %% Compute Controlled Invariant Sets
 fprintf('Computing controlled invariant sets C_I...\n');
 
+x1b = params.x1_b;  x2b = params.x2_b;
+x3b = params.x3_b;  x4b = params.x4_b;
+
 % x1-x3 grids (x2=0, x4=0)
-N_grid = 100;
-x1_grid = linspace(-1, 1, N_grid);
-x3_grid = linspace(-1, 1, N_grid);
+x1_grid = linspace(-x1b*1.2, x1b*1.2, 200);
+x3_grid = linspace(-x3b*1.2, x3b*1.2, 200);
 [X1, X3] = meshgrid(x1_grid, x3_grid);
 
 CI_orig_13 = compute_CI_13(X1, X3, k_b_orig, h_b_orig, params);
 CI_BRS_13  = compute_TV_CI_13(X1, X3, k_b_BRS, h_b_BRS, params);
 
 % x2-x4 grids (x1=0, x3=0) 
-x2_grid = linspace(-2, 2, N_grid);
-x4_grid = linspace(-2, 2, N_grid);
+x2_grid = linspace(-x2b*1.2, x2b*1.2, 400);
+x4_grid = linspace(-x4b*1.2, x4b*1.2, 400);
 [X2, X4] = meshgrid(x2_grid, x4_grid);
 
 CI_orig_24 = compute_CI_24(X2, X4, k_b_orig, h_b_orig, params);
 CI_BRS_24  = compute_TV_CI_24(X2, X4, k_b_BRS, h_b_BRS, params);
 %% Visualization
 fprintf('Plotting...\n');
-
-x1b = params.x1_b;  x2b = params.x2_b;
-x3b = params.x3_b;  x4b = params.x4_b;
 
 %% Figure 1: x1-x3 slice (x2=0, x4=0)
 figure(1);
@@ -152,7 +151,7 @@ title('Original: LQR backup', 'FontSize', 8);
 legend([Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
        {'$\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
        'Interpreter','latex','Location','best','FontSize',9);
-xlim([-1,1]); ylim([-1,1]); grid on; axis equal;
+xlim([-x1b*1.2, x1b*1.2]); ylim([-x3b*1.2, x3b*1.2]); grid on; axis equal;
 
 % BRS-TV
 subplot(1,2,2); hold on;
@@ -173,7 +172,7 @@ title('BRS: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'Fon
 legend([Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
        {'$\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
        'Interpreter','latex','Location','best','FontSize',9);
-xlim([-1,1]); ylim([-1,1]); grid on; axis equal;
+xlim([-x1b*1.2, x1b*1.2]); ylim([-x3b*1.2, x3b*1.2]); grid on; axis equal;
 
 sgtitle('bCBF-QP Comparison ($x_1$-$x_3$ slice, $x_2{=}0, x_4{=}0$)', ...
     'Interpreter','latex','FontSize',12);
@@ -201,7 +200,7 @@ title('Original: LQR backup', 'FontSize', 8);
 legend([Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
        {'$\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
        'Interpreter','latex','Location','best','FontSize',9);
-xlim([-2,2]); ylim([-2,2]); grid on; axis equal;
+xlim([-x2b*1.2, x2b*1.2]); ylim([-x4b*1.2, x4b*1.2]); grid on; axis equal;
 
 % BRS-TV
 subplot(1,2,2); hold on;
@@ -222,7 +221,7 @@ title('BRS: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'Fon
 legend([Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
        {'$\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
        'Interpreter','latex','Location','best','FontSize',9);
-xlim([-2,2]); ylim([-2,2]); grid on; axis equal;
+xlim([-x2b*1.2, x2b*1.2]); ylim([-x4b*1.2, x4b*1.2]); grid on; axis equal;
 
 sgtitle('bCBF-QP Comparison ($x_2$-$x_4$ slice, $x_1{=}0, x_3{=}0$)', ...
     'Interpreter','latex','FontSize',12);

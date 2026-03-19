@@ -234,7 +234,8 @@ for j = 1:N_iter
         V = sosgetsol(prog_sol, V_new);
         fprintf('V-step: V^%d updated\n', j);
     else
-        fprintf('V-step: infeasible, keeping V^%d\n', j-1);
+        fprintf('V-step: infeasible, stopping iterations.\n');
+        break;
     end
     fprintf('\n');
 end
