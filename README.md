@@ -14,6 +14,6 @@ Input constraint U = [-1, 1], safe set C_S = {x : -x1 >= 0}, backup set C_B = {x
 # Update (3/12): Updated the pendubot codes to use the mosek. To use the mosek as SDP solver and to not get error by calling MATLAB quadprog, there might be some several ways, but what I did is to ensure MATLAB builtin quadprog is used over MOSEK's version to avoid shadowing. Execute below in MATLAB command window:
 addpath(fullfile(matlabroot,'toolbox','optim','optim'), '-begin');
 rehash;
-# Update (3/19): Uploaded the dubin's car codes. Added terminal condition on computing BRS via SOS when V-step is infeasible.
+# Update (3/19): Uploaded the dubin's car codes. Added terminal condition on computing BRS via SOS when V-step is infeasible. Changed gamma-step bisection to use the previous gamma value since second iteration.
 
 
