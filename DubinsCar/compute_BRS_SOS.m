@@ -50,7 +50,12 @@ for j = 1:N_iter
     fprintf('Iteration %d:\n', j);
     
     %% ==================== gamma-step ====================
-    gam_l = -5;  gam_h = 5;
+    if j == 1
+        gam_l = -5;
+    else
+        gam_l = gam;  % Start from previous gamma value
+    end
+    gam_h = 5;
     
     pdVpdt = diff(V, t);
     pdVpdx = [diff(V, x1) diff(V, x2) diff(V, x3)];

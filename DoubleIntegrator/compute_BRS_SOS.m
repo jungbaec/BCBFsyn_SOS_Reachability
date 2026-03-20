@@ -51,8 +51,12 @@ for j = 1:N_iter
     % Fix V, bisect over gamma
     % Decision variables: k, s, gamma
     % Fixed after solve: k, s3, s7, s9_i -> passed to V-step
-    
-    gam_l = -5;  gam_h = 5;
+    if j == 1
+        gam_l = -5;
+    else
+        gam_l = gam;  % Start from previous gamma value
+    end
+    gam_h = 5;
     
     pdVpdt = diff(V, t);
     pdVpdx = [diff(V, x1) diff(V, x2)];
