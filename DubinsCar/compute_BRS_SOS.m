@@ -30,18 +30,18 @@ h = (x1 - 1.5)^2 + x2^2 + x3^2 - 0.5^2;
 
 % Backup set: h_b(x) = c - x'*x >= 0
 c = params.c;
-h_b = c - (x1^2 + x2^2 + x3^2);
+h_b = c - (10*x1^2 + 10*x2^2 + x3^2);
 
 % Control bounds: A_i * k <= b_i
 A = [eye(2); -eye(2)];
 b = [params.u_max; params.u_max; -params.u_min; -params.u_min];
 
 %% Initialize with V^0 = -h_b = x'*x - c
-V = x1^2 + x2^2 + x3^2 - c;
+V = 10*x1^2 + 10*x2^2 + x3^2 - c;
 gam_list = [];
 
 %% Solver options
-opts.solver  = 'sedumi';
+opts.solver  = 'mosek'; % 'sedumi' or 'mosek'
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
@@ -125,7 +125,7 @@ for j = 1:N_iter
         
         [prog_sol, info] = sossolve(prog, opts);
         
-        if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.3
+        if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.5
             gam_l = gam_m;
             k1 = sosgetsol(prog_sol, k1_var);
             k2 = sosgetsol(prog_sol, k2_var);
@@ -200,7 +200,7 @@ for j = 1:N_iter
     
     [prog_sol, info] = sossolve(prog, opts);
     
-    if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.3
+    if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.5
         V = sosgetsol(prog_sol, V_new);
         fprintf('V-step: V^%d updated\n', j);
     else

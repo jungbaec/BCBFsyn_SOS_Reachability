@@ -34,8 +34,8 @@ params.x4_b = 3;
 % SOS parameters (for BRS computation)
 params.N_iter = 5;
 params.deg_V = 4; 
-params.deg_k = 1;
-params.deg_s = 2;
+params.deg_k = 3;
+params.deg_s = 4;
 
 %% System: Pendubot, Original backup set and controllers
 % Linearization at origin
@@ -80,10 +80,8 @@ fprintf('(Target set = original backup set)\n\n');
 fprintf('BRS computation complete.\n');
 fprintf('gamma = %.4f\n\n', gam_BRS);
 
-fprintf('V_BRS\n');
-sdisplay(V_BRS);
-fprintf('k_BRS\n');
-sdisplay(k_BRS);
+display(V_BRS);
+display(k_BRS);
 
 save("BRS_SOS_result.mat", "V_BRS", "k_BRS", "gam_BRS");
 load("BRS_SOS_result.mat");

@@ -17,7 +17,7 @@ fprintf('============================================\n\n');
 params.u_min = -1;
 params.u_max = 1;
 params.T = 2;               % Backup finite horizon  
-params.T1 = 4;              % BRS finite horizon (Yin: [0, 4 sec])
+params.T1 = 4;              % BRS finite horizon 
 params.dt = 0.01;
 params.N_discretize = 40;
 params.alpha = @(r) 5*r;
@@ -32,11 +32,12 @@ params.deg_s = 2;
 
 % Backup set: h_b(x) = c - x'x >= 0
 % c < 1.0 guarantees backup set inside safe set
-params.c = 0.5^2;
+c = 0.2^2;
+params.c = c;
 
 % Backup controller and set, k_b(x) = sat(-x(1), -x(2)) is perfect backup controller
 % controller for the set h_b(x) = c - x'*x >= 0
-h_b_orig = @(x) params.c - (x(1)^2 + x(2)^2 + x(3)^2);
+h_b_orig = @(x) c - (10*x(1)^2 + 10*x(2)^2 + x(3)^2);
 k_b_orig = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(params.u_max, -x(2)))];
 
 %% Compute BRS using SOS (Algorithm 1)
@@ -47,12 +48,9 @@ fprintf('Computing BRS via SOS optimization...\n');
 fprintf('BRS computation complete.\n');
 fprintf('gamma = %.4f\n\n', gam_BRS);
 
-fprintf('V_BRS\n');
-sdisplay(V_BRS);
-fprintf('k1_BRS\n');
-sdisplay(k1_BRS);
-fprintf('k2_BRS\n');
-sdisplay(k2_BRS);
+display(V_BRS);
+display(k1_BRS);
+display(k2_BRS);
 
 save('BRS_SOS_result.mat', 'V_BRS', 'k1_BRS', 'k2_BRS', 'gam_BRS');
 load('BRS_SOS_result.mat');

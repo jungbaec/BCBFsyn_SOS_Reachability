@@ -59,7 +59,7 @@ V = x'*P*x - c;
 gam_list = [];
 
 %% Solver options
-opts.solver  = 'sedumi';
+opts.solver  = 'mosek'; % 'sedumi' or 'mosek'
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
@@ -147,7 +147,7 @@ for j = 1:N_iter
         is_pinf = info.pinf;
         is_dinf = info.dinf;
         feasrat = info.feasratio;
-        if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+        if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.5 % Feasible
             gam_l = gam_m;
             k = sosgetsol(prog_sol, k_var);
             s3_fix = sosgetsol(prog_sol, s3);
@@ -235,7 +235,7 @@ for j = 1:N_iter
     is_pinf = info.pinf;
     is_dinf = info.dinf;
     feasrat = info.feasratio;
-    if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+    if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.5 % Feasible
         V = sosgetsol(prog_sol, V_new);
         fprintf('V-step: V^%d updated\n', j);
     else

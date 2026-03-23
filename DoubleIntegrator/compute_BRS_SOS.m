@@ -39,7 +39,7 @@ V = x1 + 2 + 0.5*(x2 + 1)^2;
 gam_list = [];
 
 %% Solver options
-opts.solver  = 'sedumi';
+opts.solver  = 'sedumi'; % 'sedumi' or 'mosek'
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
@@ -122,6 +122,7 @@ for j = 1:N_iter
         is_dinf = info.dinf;
         feasrat = info.feasratio;
         if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+        % With mosek, used abs(feasrat - 1) <= 0.5 instead
             gam_l = gam_m;
             k = sosgetsol(prog_sol, k_var);
             s3_fix = sosgetsol(prog_sol, s3);
@@ -204,6 +205,7 @@ for j = 1:N_iter
     is_dinf = info.dinf;
     feasrat = info.feasratio;
     if is_pinf == 0 && is_dinf == 0 && abs(feasrat - 1) <= 0.3 % Feasible
+    % With mosek, used abs(feasrat - 1) <= 0.5 instead
         V = sosgetsol(prog_sol, V_new);
         fprintf('V-step: V^%d updated\n', j);
     else

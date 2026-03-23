@@ -48,10 +48,8 @@ fprintf('BRS computation complete.\n');
 fprintf('gamma = %.4f\n\n', gam_BRS);
 
 % Display V_BRS and k_BRS
-fprintf('V_BRS\n');
-sdisplay(V_BRS);
-fprintf('k_BRS\n');
-sdisplay(k_BRS);
+display(V_BRS);
+display(k_BRS);
 
 % BRS-based backup set: Omega^V_{0,gamma}
 % h_b_BRS(x) = gamma - V(0,x) >= 0
