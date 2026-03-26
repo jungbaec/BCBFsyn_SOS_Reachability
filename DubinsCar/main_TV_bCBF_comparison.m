@@ -20,7 +20,7 @@ params.T = 2;               % Backup finite horizon
 params.T1 = 4;              % BRS finite horizon 
 params.dt = 0.01;
 params.N_discretize = 40;
-params.alpha = @(r) 5*r;
+params.alpha = @(r) r;
 params.alpha_b = @(r) 3*r;
 params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-8);
 
@@ -37,7 +37,7 @@ params.c = c;
 
 % Backup controller and set, k_b(x) = sat(-x(1), -x(2)) is perfect backup controller
 % controller for the set h_b(x) = c - x'*x >= 0
-h_b_orig = @(x) c - (10*x(1)^2 + 10*x(2)^2 + x(3)^2);
+h_b_orig = @(x) c - (x(1)^2 + x(2)^2 + x(3)^2);
 k_b_orig = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(params.u_max, -x(2)))];
 
 %% Compute BRS using SOS (Algorithm 1)
@@ -61,7 +61,7 @@ k_b_BRS = @(tau, x) evaluate_TV_k(tau, x(:), k1_BRS, k2_BRS);
 %% Simulate with bCBF-QP
 fprintf('Simulating trajectories...\n');
 
-k_p = @(x) [1; -1]; 
+k_p = @(x) [0.5; -0.3]; 
 T_sim = 10;
 t_span = 0:params.dt:T_sim;
 x0 = [-0.8; 1.4; 0.3];
