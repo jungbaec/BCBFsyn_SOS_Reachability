@@ -93,14 +93,14 @@ figure(1);
 subplot(1,2,1); hold on;
 Cs_orig = fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
 X_sub_Cs_orig = fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
-Safe_Bound_orig = plot([0,0], [-3,3], 'LineWidth', 2);
-Cb_orig = fill([0,-3,-3,0,0], [0,0,-3,-3,0], [0.8,0.8,1], 'FaceAlpha',0.3, 'EdgeColor','b','LineWidth',2);
-[~, Ci_orig] = contour(X1, X2, CI_orig, [0.5,0.5], 'k--', 'LineWidth', 2);
-Traj_orig = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 2);
-x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
-xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
-ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
-title('Use original $k_b$', 'Interpreter', 'latex', 'FontSize', 13);
+Safe_Bound_orig = plot([0,0], [-3,3], 'LineWidth', 1.5);
+Cb_orig = fill([0,-3,-3,0,0], [0,0,-3,-3,0], [0.8,0.8,1], 'FaceAlpha',0.3, 'EdgeColor','b','LineWidth',1.5);
+[~, Ci_orig] = contour(X1, X2, CI_orig, [0.5,0.5], 'k--', 'LineWidth', 1.5);
+Traj_orig = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 1.5);
+x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
+title('Use original $k_b$', 'Interpreter', 'latex', 'FontSize', 8);
 legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
@@ -110,8 +110,8 @@ xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
 subplot(1,2,2); hold on;
 Cs_BRS = fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
 X_sub_Cs_BRS = fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
-Safe_Bound_BRS = plot([0,0], [-3,3], 'LineWidth', 2);
-Cb_BRS = fill([0,-3,-3,0,0], [0,0,-3,-3,0], [0.8,0.8,1], 'FaceAlpha',0.3,'EdgeColor','b','LineWidth',2);
+Safe_Bound_BRS = plot([0,0], [-3,3], 'LineWidth', 1.5);
+Cb_BRS = fill([0,-3,-3,0,0], [0,0,-3,-3,0], [0.8,0.8,1], 'FaceAlpha',0.3,'EdgeColor','b','LineWidth',1.5);
 
 % Compute V_BRS on grid 
 V_BRS_vals = zeros(size(X1));
@@ -121,13 +121,13 @@ for i = 1:size(X1,1)
     end
 end
 
-[~, BRS_Bound] = contour(X1, X2, V_BRS_vals, [gam,gam], 'Color', [0,0.5,0], 'LineWidth', 2);
-[~, Ci_BRS] = contour(X1, X2, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 2);
-Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 2);
-x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 10);
-xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
-ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
-title('Use BRS-based $k_e$', 'Interpreter', 'latex', 'FontSize', 13);
+[~, BRS_Bound] = contour(X1, X2, V_BRS_vals, [gam,gam], 'Color', [0,0.5,0], 'LineWidth', 1.5);
+[~, Ci_BRS] = contour(X1, X2, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 1.5);
+Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 1.5);
+x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
+title('Use BRS-based $k_e$', 'Interpreter', 'latex', 'FontSize', 8);
 legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, BRS_Bound, Ci_BRS, Traj_BRS], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
@@ -143,9 +143,9 @@ plot(t_orig(1:end-1), u_orig, 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS, 'r--', 'LineWidth', 1.5);
 yline(params.u_min, 'k:', 'LineWidth', 1);
 yline(params.u_max, 'k:', 'LineWidth', 1);
-xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 12);
-ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 14);
-title('Control Input Comparison', 'FontSize', 13);
+xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 10);
+ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 10);
+title('Control Input Comparison', 'FontSize', 12);
 legend('Original', 'BRS', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
 xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;
 exportgraphics(gcf,'Control input comparison.pdf')
