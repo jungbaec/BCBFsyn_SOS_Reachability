@@ -57,7 +57,7 @@ for i = 1:Nd+1
     Phi_b_i = Phi_b_all(:,:,i);
     
     h_i = (phi_b_i(1)-1.5)^2 + phi_b_i(2)^2 + phi_b_i(3)^2 - 0.5^2;
-    grad_h = [2*(phi_b_i(1)-1.5), 2*phi_b_i(2), 2*phi_b_i(3)];
+    grad_h = [2*(phi_b_i(1)-1.5) 2*phi_b_i(2) 2*phi_b_i(3)];
     
     A_ineq(i,:) = -grad_h*Phi_b_i*g_x;
     b_ineq(i) = grad_h*Phi_b_i*f_x + alpha(h_i);
