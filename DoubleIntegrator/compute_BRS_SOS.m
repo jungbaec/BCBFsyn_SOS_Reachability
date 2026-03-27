@@ -191,7 +191,7 @@ for j = 1:N_iter
     
     if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.3
         V = sosgetsol(prog_sol, V_new);
-        fprintf('V-step: V^%d updated\n', j);
+        fprintf('V-step: V^%d updated.\n', j);
     else
         fprintf('V-step: infeasible, stopping iterations.\n');
         break;

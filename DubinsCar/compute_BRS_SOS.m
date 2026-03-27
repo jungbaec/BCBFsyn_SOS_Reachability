@@ -1,7 +1,5 @@
 function [V, k1, k2, gam] = compute_BRS_SOS(params)
 % Implements Algorithm 1 (sosopt1) for Dubin's car with obstacle
-%
-% System: x_dot = g(x)*u (driftless), u = [u1; u2] in [-1,1]^2
 % Safe set: h(x) = (x1-1.5)^2 + x2^2 + x3^2 - 0.25 >= 0
 % Backup set: h_b(x) = c - x'*x >= 0
 
@@ -37,7 +35,7 @@ A = [eye(2); -eye(2)];
 b = [params.u_max; params.u_max; -params.u_min; -params.u_min];
 
 %% Initialize with V^0 = -h_b = x'*x - c
-V = x1^2 + x2^2 + x3^2 - c;
+V = params.V0;
 gam_list = [];
 
 %% Solver options
@@ -55,7 +53,7 @@ for j = 1:N_iter
     else
         gam_l = gam;  % Start from previous gamma value
     end
-    gam_h = 5;
+    gam_h = 60;
     
     pdVpdt = diff(V, t);
     pdVpdx = [diff(V, x1) diff(V, x2) diff(V, x3)];
@@ -191,7 +189,7 @@ for j = 1:N_iter
     
     if info.pinf == 0 && info.dinf == 0 && abs(info.feasratio - 1) <= 0.3
         V = sosgetsol(prog_sol, V_new);
-        fprintf('V-step: V^%d updated\n', j);
+        fprintf('V-step: V^%d updated.\n', j);
     else
         fprintf('V-step: infeasible, stopping iterations.\n');
         break;

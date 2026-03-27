@@ -1,7 +1,10 @@
-function [t,x,u] = simulate_bCBF_QP(x0, t_span, k_p, k_b, h_b, params)
+function [t,x,u] = simulate_bCBF_QP(x0, t_span, k_p, k_b, params)
 % bCBF-QP with time-invariant backup controller for Dubin's car
+% Safe set: h(x) = (x1-1.5)^2 + x2^2 + x3^2 - 0.25 >= 0
+% Backup set: h_b(x) = c - x'x >= 0 (handled internally)
 
 n = 3; m = 2;
+c = params.c;
 dt = params.dt;
 N = length(t_span);
 
@@ -13,7 +16,7 @@ x_cur = x0;
 
 for i = 1:N-1
     u_p = k_p(x_cur);
-    u_safe = solve_bCBF_QP(x_cur, u_p, k_b, h_b, params);
+    u_safe = solve_bCBF_QP(x_cur, u_p, k_b, c, params);
     u(i,:) = u_safe';
     
     [~, X_step] = ode45(@(tt,xx) fcl_sim(xx, u_safe), [0, dt], x_cur, params.ode_opts);
@@ -24,7 +27,7 @@ end
 t = t_span;
 end
 
-function u_safe = solve_bCBF_QP(x, u_p, k_b, h_b, params)
+function u_safe = solve_bCBF_QP(x, u_p, k_b, c, params)
 T = params.T;
 Nd = params.N_discretize;
 alpha = params.alpha;
@@ -33,7 +36,6 @@ u_min = params.u_min;
 u_max = params.u_max;
 n = 3; m = 2;
 
-%% Integrate backup flow and sensitivity
 z0 = [x(:); reshape(eye(n),[],1)];
 tau_grid = linspace(0, T, Nd+1);
 
@@ -45,7 +47,6 @@ for j = 1:Nd+1
     Phi_b_all(:,:,j) = reshape(Z(j, n+1:n+n^2), [n, n]);
 end
 
-%% Build bCBF-QP constraints
 A_ineq = zeros(Nd+2, m);
 b_ineq = zeros(Nd+2, 1);
 
@@ -55,33 +56,27 @@ for i = 1:Nd+1
     phi_b_i = phi_b_all(:,i);
     Phi_b_i = Phi_b_all(:,:,i);
     
-    % h(x) = (x1-1.5)^2 + x2^2 + x3^2 - 0.5^2, grad_h = [2(x1-1.5) 2x2 2x3]
     h_i = (phi_b_i(1)-1.5)^2 + phi_b_i(2)^2 + phi_b_i(3)^2 - 0.5^2;
-    grad_h = [2*(phi_b_i(1)-1.5) 2*phi_b_i(2) 2*phi_b_i(3)];
+    grad_h = [2*(phi_b_i(1)-1.5), 2*phi_b_i(2), 2*phi_b_i(3)];
     
     A_ineq(i,:) = -grad_h*Phi_b_i*g_x;
     b_ineq(i) = grad_h*Phi_b_i*f_x + alpha(h_i);
 end
 
-% Terminal backup set constraint
+% Terminal: h_b = c - x'x, grad_hb = -2x'
 phi_b_T = phi_b_all(:, end);
 Phi_b_T = Phi_b_all(:,:, end);
-h_b_T = h_b(phi_b_T);
-
-grad_hb = zeros(1,n);
-for ii = 1:n
-    e_i = zeros(n,1); e_i(ii) = eps;
-    grad_hb(ii) = (h_b(phi_b_T + e_i) - h_b(phi_b_T)) / eps;
-end
+h_b_T = c - phi_b_T'*phi_b_T;
+grad_hb = -2*phi_b_T';
 
 A_ineq(Nd+2,:) = -grad_hb*Phi_b_T*g_x;
 b_ineq(Nd+2) = grad_hb*Phi_b_T*f_x + alpha_b(h_b_T);
 
-%% Solve QP: min ||u - u_p||^2 s.t. A_ineq*u <= b_ineq, u_min <= u <= u_max
 H = eye(m);
-f = -u_p;
+f_qp = -u_p;
 options = optimset('Display','off');
-u_safe = quadprog(H, f, A_ineq, b_ineq, [], [], u_min*ones(m,1), u_max*ones(m,1), [], options);
+u_safe = quadprog(H, f_qp, A_ineq, b_ineq, [], [], ...
+    u_min*ones(m,1), u_max*ones(m,1), [], options);
 end
 
 function dz = backup_ode(z, k_b, n)
@@ -91,13 +86,13 @@ Phi_b = reshape(z(n+1:n+n^2), [n, n]);
 [f_val, g_val] = dubins_fg(phi_b);
 u_b = k_b(phi_b);
 
-eps = 1e-3;
+eps_fd = 1e-6;
 f_cl_0 = f_val + g_val*u_b;
 F_cl = zeros(n,n);
 for j = 1:n
-    e_j = zeros(n,1); e_j(j) = eps;
+    e_j = zeros(n,1); e_j(j) = eps_fd;
     [f_p, g_p] = dubins_fg(phi_b + e_j);
-    F_cl(:,j) = (f_p + g_p*k_b(phi_b + e_j) - f_cl_0) / eps;
+    F_cl(:,j) = (f_p + g_p*k_b(phi_b + e_j) - f_cl_0) / eps_fd;
 end
 
 dz = [f_cl_0; reshape(F_cl*Phi_b,[],1)];

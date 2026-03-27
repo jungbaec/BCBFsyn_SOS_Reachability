@@ -22,7 +22,7 @@ CI = zeros(n_rows, n_cols);
 for i = 1:n_rows
     for j = 1:n_cols
         x = [X1(i,j); X2(i,j)];
-        phi_b = x;
+        phi_e = x;
         in_CI = 1;
         
         % Forward integrate backup flow and check constraints
@@ -30,25 +30,25 @@ for i = 1:n_rows
             tau_k = (k-1) * Delta;
             
             % Check h(phi_b) = -phi_b(1) >= 0
-            if phi_b(1) > 0
+            if phi_e(1) > 0
                 in_CI = 0;
                 break;
             end
             
             % Integrate with extended backup controller
             if k <= Nd
-                if phi_b(1) <= 0 && phi_b(2) <= 0
+                if phi_e(1) <= 0 && phi_e(2) <= 0
                     k_e = k_b;
                 else
-                    k_e = k_BRS(tau_k, phi_b);
+                    k_e = k_BRS(tau_k, phi_e);
                 end
-                phi_b = phi_b + Delta*[phi_b(2); k_e];
+                phi_e = phi_e + Delta*[phi_e(2); k_e];
             end
         end
         
         % Check backup set at terminal time
         if in_CI
-            if phi_b(1) > 0 || phi_b(2) > 0
+            if phi_e(1) > 0 || phi_e(2) > 0
                 in_CI = 0;
             end
         end
