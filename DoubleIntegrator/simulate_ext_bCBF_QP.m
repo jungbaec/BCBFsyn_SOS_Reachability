@@ -42,14 +42,14 @@ u_max = params.u_max;
 Delta = T/Nd;
 
 %% Integrate extended backup flow phi_e and sensitivity Phi_e
-phi_b_all = zeros(2, Nd+1);
-Phi_b_all = zeros(2, 2, Nd+1);
+phi_e_all = zeros(2, Nd+1);
+Phi_e_all = zeros(2, 2, Nd+1);
 
-phi_b = x;
-Phi_b = eye(2);
+phi_e = x;
+Phi_e = eye(2);
 
-phi_b_all(:,1) = phi_b;
-Phi_b_all(:,:,1) = Phi_b;
+phi_e_all(:,1) = phi_e;
+Phi_e_all(:,:,1) = Phi_e;
 
 eps = 1e-3; % Small positive value for numerical gradient 
 
@@ -57,22 +57,22 @@ for j = 1:Nd
     tau_j = (j-1) * Delta;
     
     % Extended backup controller
-    if phi_b(1) <= 0 && phi_b(2) <= 0
+    if phi_e(1) <= 0 && phi_e(2) <= 0
         k_e = k_b;
         F_cl = [0 1; 0 0];  % k_b = -1 is constant
     else
-        k_e = k_BRS(tau_j, phi_b);
-        pdk_pdx1 = (k_BRS(tau_j, phi_b + [eps;0]) - k_BRS(tau_j, phi_b))/eps;
-        pdk_pdx2 = (k_BRS(tau_j, phi_b + [0;eps]) - k_BRS(tau_j, phi_b))/eps;
+        k_e = k_BRS(tau_j, phi_e);
+        pdk_pdx1 = (k_BRS(tau_j, phi_e + [eps;0]) - k_BRS(tau_j, phi_e))/eps;
+        pdk_pdx2 = (k_BRS(tau_j, phi_e + [0;eps]) - k_BRS(tau_j, phi_e))/eps;
         F_cl = [0 1; pdk_pdx1 pdk_pdx2];
     end
     
     % Integration
-    phi_b = phi_b + Delta*[phi_b(2); k_e];
-    Phi_b = Phi_b + Delta*F_cl*Phi_b;
+    phi_e = phi_e + Delta*[phi_e(2); k_e];
+    Phi_e = Phi_e + Delta*F_cl*Phi_e;
     
-    phi_b_all(:,j+1) = phi_b;
-    Phi_b_all(:,:,j+1) = Phi_b;
+    phi_e_all(:,j+1) = phi_e;
+    Phi_e_all(:,:,j+1) = Phi_e;
 end
 
 %% Build bCBF-QP constraints
@@ -86,28 +86,28 @@ g_x = [0; 1];
 
 % Safe set constraints along flow
 for i = 1:Nd+1
-    phi_b_i = phi_b_all(:,i);
-    Phi_b_i = Phi_b_all(:,:,i);
+    phi_e_i = phi_e_all(:,i);
+    Phi_e_i = Phi_e_all(:,:,i);
     
-    h_i = -phi_b_i(1);
+    h_i = -phi_e_i(1);
     
-    A_ineq(i) = -grad_h*Phi_b_i*g_x;
-    b_ineq(i) = grad_h*Phi_b_i*f_x + alpha(h_i);
+    A_ineq(i) = -grad_h*Phi_e_i*g_x;
+    b_ineq(i) = grad_h*Phi_e_i*f_x + alpha(h_i);
 end
 
 % Terminal backup set constraints (split: h_b1=-x1, h_b2=-x2)
-phi_b_T = phi_b_all(:, end);
-Phi_b_T = Phi_b_all(:,:, end);
+phi_e_T = phi_e_all(:, end);
+Phi_e_T = Phi_e_all(:,:, end);
 
-h_b1_T = -phi_b_T(1);
+h_b1_T = -phi_e_T(1);
 grad_hb1 = [-1 0];
-A_ineq(Nd+2) = -grad_hb1*Phi_b_T*g_x;
-b_ineq(Nd+2) = grad_hb1*Phi_b_T*f_x + alpha_b(h_b1_T);
+A_ineq(Nd+2) = -grad_hb1*Phi_e_T*g_x;
+b_ineq(Nd+2) = grad_hb1*Phi_e_T*f_x + alpha_b(h_b1_T);
 
-h_b2_T = -phi_b_T(2);
+h_b2_T = -phi_e_T(2);
 grad_hb2 = [0 -1];
-A_ineq(Nd+3) = -grad_hb2*Phi_b_T*g_x;
-b_ineq(Nd+3) = grad_hb2*Phi_b_T*f_x + alpha_b(h_b2_T);
+A_ineq(Nd+3) = -grad_hb2*Phi_e_T*g_x;
+b_ineq(Nd+3) = grad_hb2*Phi_e_T*f_x + alpha_b(h_b2_T);
 
 %% Solve QP
 H = 1; f = -u_p;

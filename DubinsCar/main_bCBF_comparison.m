@@ -20,7 +20,7 @@ params.T = 4;               % Backup finite horizon
 params.T1 = 4;              % BRS finite horizon (T = T1)
 params.dt = 0.01;
 params.N_discretize = 40;
-params.alpha = @(r) r;
+params.alpha = @(r) 5*r;
 params.alpha_b = @(r) 3*r;
 params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-8);
 
@@ -41,31 +41,31 @@ k_b = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(p
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
-[V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
-
-fprintf('Search V0 complete.\n');
-fprintf('gamma = %.4f\n\n', gam0);
-
-display(V0);
-params.V0 = V0 - gam0;
+% [V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
+% 
+% fprintf('Search V0 complete.\n');
+% fprintf('gamma = %.4f\n\n', gam0);
+% 
+% display(V0);
+% params.V0 = V0 - gam0;
 
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
-V_BRS = @(x) evaluate_V(x, V);
-k_BRS = @(tau, x) evaluate_TV_k(tau, x, k1, k2);
+V_BRS = build_V_evaluator(V);
+k_BRS = build_TV_k_evaluator(k1, k2, params.u_min, params.u_max);
 
 %% Simulate with bCBF-QP
 fprintf('Simulating trajectories...\n');
@@ -134,7 +134,7 @@ for s = 1:3
     fprintf('Computing C_I^e (extended)...\n');
     CI_BRS = compute_ext_CI_slice(GA, GB, sl.build_x, k_b, k_BRS, params);
 
-    % Compute V_BRS and h_b on grid
+    % Compute V_BRS on grid
     V_vals = zeros(size(GA));
     for ii = 1:size(GA,1)
         for jj = 1:size(GA,2)

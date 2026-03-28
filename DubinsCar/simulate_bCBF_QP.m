@@ -72,10 +72,10 @@ grad_hb = -2*phi_b_T';
 A_ineq(Nd+2,:) = -grad_hb*Phi_b_T*g_x;
 b_ineq(Nd+2) = grad_hb*Phi_b_T*f_x + alpha_b(h_b_T);
 
-H = eye(m);
-f_qp = -u_p;
+% Solve QP
+H = eye(m); f = -u_p;
 options = optimset('Display','off');
-u_safe = quadprog(H, f_qp, A_ineq, b_ineq, [], [], ...
+u_safe = quadprog(H, f, A_ineq, b_ineq, [], [], ...
     u_min*ones(m,1), u_max*ones(m,1), [], options);
 end
 
@@ -83,19 +83,18 @@ function dz = backup_ode(z, k_b, n)
 phi_b = z(1:n);
 Phi_b = reshape(z(n+1:n+n^2), [n, n]);
 
-[f_val, g_val] = dubins_fg(phi_b);
-u_b = k_b(phi_b);
+[f_b, g_b] = dubins_fg(phi_b);
 
-eps_fd = 1e-6;
-f_cl_0 = f_val + g_val*u_b;
+eps = 1e-3;
 F_cl = zeros(n,n);
 for j = 1:n
-    e_j = zeros(n,1); e_j(j) = eps_fd;
-    [f_p, g_p] = dubins_fg(phi_b + e_j);
-    F_cl(:,j) = (f_p + g_p*k_b(phi_b + e_j) - f_cl_0) / eps_fd;
+    e_j = zeros(n,1); e_j(j) = eps;
+    phi_b_j = phi_b + e_j;
+    [f_b_j, g_b_j] = dubins_fg(phi_b_j);
+    F_cl(:,j) = ((f_b_j + g_b_j*k_b(phi_b_j)) - (f_b + g_b*k_b(phi_b))) / eps;
 end
 
-dz = [f_cl_0; reshape(F_cl*Phi_b,[],1)];
+dz = [f_b + g_b*k_b(phi_b); reshape(F_cl*Phi_b,[],1)];
 end
 
 function dxdt = fcl_sim(x, u)

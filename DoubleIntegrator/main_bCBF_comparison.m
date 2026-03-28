@@ -37,22 +37,21 @@ params.deg_s = 2;
 
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
-fprintf('(Target set = original backup set)\n\n');
 
-[V, k, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-% Display V_BRS and k_BRS
-display(V); 
-display(k);
-
-save('BRS_SOS_result.mat', 'V', 'k', 'gam');
+% [V, k, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% % Display V_BRS and k_BRS
+% display(V); 
+% display(k);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k', 'gam');
 load('BRS_SOS_result.mat');
 
-V_BRS = @(x) evaluate_V(x, V);
-k_BRS = @(tau, x) evaluate_TV_k(tau, x, k);
+V_BRS = build_V_evaluator(V);
+k_BRS = build_TV_k_evaluator(k, params.u_min, params.u_max);
 
 %% Simulate with bCBF-QP
 fprintf('Simulating trajectories with bCBF-QP...\n');
