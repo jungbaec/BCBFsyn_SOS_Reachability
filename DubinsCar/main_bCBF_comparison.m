@@ -41,27 +41,27 @@ k_b = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(p
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
-% [V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
-% 
-% fprintf('Search V0 complete.\n');
-% fprintf('gamma = %.4f\n\n', gam0);
-% 
-% display(V0);
-% params.V0 = V0 - gam0;
-% 
-% %% Compute BRS using SOS (Algorithm 1)
-% fprintf('Computing BRS via SOS optimization...\n');
-% 
-% [V, k1, k2, gam] = compute_BRS_SOS(params);
-% 
-% fprintf('BRS computation complete.\n');
-% fprintf('gamma = %.4f\n\n', gam);
-% 
-% display(V);
-% display(k1);
-% display(k2);
-% 
-% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+[V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
+
+fprintf('Search V0 complete.\n');
+fprintf('gamma = %.4f\n\n', gam0);
+
+display(V0);
+params.V0 = V0 - gam0;
+
+%% Compute BRS using SOS (Algorithm 1)
+fprintf('Computing BRS via SOS optimization...\n');
+
+[V, k1, k2, gam] = compute_BRS_SOS(params);
+
+fprintf('BRS computation complete.\n');
+fprintf('gamma = %.4f\n\n', gam);
+
+display(V);
+display(k1);
+display(k2);
+
+save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
