@@ -26,14 +26,14 @@ h = (x1 - 1.5)^2 + x2^2 + x3^2 - 0.5^2;
 
 % Backup set
 c = params.c;
-h_b = c - (x1^2 + x2^2 + x3^2);
+h_b = 0.25*c - (x1^2 + x2^2 + x3^2);
 
 % Control bounds
 A = [eye(2); -eye(2)];
 b = [params.u_max; params.u_max; -params.u_min; -params.u_min];
 
-%% Initialize with V^0 = -h_b = x'*x - c
-V = x1^2 + x2^2 + x3^2 - c;
+%% Initialize 
+V = x1^2 + x2^2 + x3^2 - 0.25*c;
 
 %% Solver options
 opts.solver  = 'mosek';
@@ -164,6 +164,10 @@ prog = sosineq(prog, b(1) - A(1,:)*k + s7_1_fix*(V_new - gam) - s8_1*l_t);
 prog = sosineq(prog, b(2) - A(2,:)*k + s7_2_fix*(V_new - gam) - s8_2*l_t);
 prog = sosineq(prog, b(3) - A(3,:)*k + s7_3_fix*(V_new - gam) - s8_3*l_t);
 prog = sosineq(prog, b(4) - A(4,:)*k + s7_4_fix*(V_new - gam) - s8_4*l_t);
+
+% Ensure origin is included in V_new(0, x) <= gam area
+V_new_origin = subs(V_new, [t;x1;x2;x3], [0;0;0;0]);
+prog = sosineq(prog, gam - V_new_origin);
 
 [prog_sol, info] = sossolve(prog, opts);
 

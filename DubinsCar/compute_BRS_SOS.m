@@ -34,7 +34,7 @@ h_b = c - (x1^2 + x2^2 + x3^2);
 A = [eye(2); -eye(2)];
 b = [params.u_max; params.u_max; -params.u_min; -params.u_min];
 
-%% Initialize with V^0 = -h_b = x'*x - c
+%% Initialize with warm-start V^0 
 V = params.V0;
 gam_list = [];
 
@@ -53,7 +53,7 @@ for j = 1:N_iter
     else
         gam_l = gam;  % Start from previous gamma value
     end
-    gam_h = 60;
+    gam_h = 5;
     
     pdVpdt = diff(V, t);
     pdVpdx = [diff(V, x1) diff(V, x2) diff(V, x3)];

@@ -16,23 +16,23 @@ fprintf('============================================\n\n');
 %% Parameters
 params.u_min = -1;
 params.u_max = 1;
-params.T = 4;               % Backup finite horizon  
-params.T1 = 4;              % BRS finite horizon (T = T1)
+params.T = 2;               % Backup finite horizon  
+params.T1 = 2;              % BRS finite horizon (T = T1)
 params.dt = 0.01;
-params.N_discretize = 40;
-params.alpha = @(r) 5*r;
-params.alpha_b = @(r) 3*r;
-params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-8);
+params.N_discretize = 60;
+params.alpha = @(r) 15*r;
+params.alpha_b = @(r) 10*r;
+params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-6);
 
 % SOS parameters
-params.N_iter = 20;
+params.N_iter = 10;
 params.deg_V = 6;
 params.deg_k = 2;
 params.deg_s = 2;
 
 % Backup set: h_b(x) = c - x'x >= 0
 % c < 1.0 guarantees backup set inside safe set
-c = 0.2^2;
+c = 0.4^2;
 params.c = c;
 
 % Backup controller and set, k_b(x) = sat(-x(1), -x(2)) is backup controller
@@ -41,27 +41,27 @@ k_b = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(p
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
-% [V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
-% 
-% fprintf('Search V0 complete.\n');
-% fprintf('gamma = %.4f\n\n', gam0);
-% 
-% display(V0);
-% params.V0 = V0 - gam0;
+[V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
+
+fprintf('Search V0 complete.\n');
+fprintf('gamma = %.4f\n\n', gam0);
+
+display(V0);
+params.V0 = V0 - gam0;
 
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-% [V, k1, k2, gam] = compute_BRS_SOS(params);
-% 
-% fprintf('BRS computation complete.\n');
-% fprintf('gamma = %.4f\n\n', gam);
-% 
-% display(V);
-% display(k1);
-% display(k2);
-% 
-% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+[V, k1, k2, gam] = compute_BRS_SOS(params);
+
+fprintf('BRS computation complete.\n');
+fprintf('gamma = %.4f\n\n', gam);
+
+display(V);
+display(k1);
+display(k2);
+
+save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
@@ -83,148 +83,97 @@ fprintf('Simulating with original backup controller...\n');
 fprintf('Simulating with BRS-based extended backup controller...\n');
 [t_BRS,x_BRS,u_BRS] = simulate_ext_bCBF_QP(x0, t_span, k_p, k_b, k_BRS, params);
 
-%% Define slices
-% Each slice: build_x(a,b) -> [x1;x2;x3], axis labels, title, obstacle info
-slices = struct();
+%% Compute 3D grids
+fprintf('Computing 3D grids...\n');
 
-slices(1).build_x   = @(a,b) [a; b; 0];
-slices(1).xlabel     = '$x_1$';
-slices(1).ylabel     = '$x_2$';
-slices(1).title_str  = '$x_1$-$x_2$ slice ($x_3{=}0$)';
-slices(1).traj_idx   = [1, 2];    % columns of x_orig/x_BRS to plot
-slices(1).has_obs    = true;
-slices(1).obs_center = [1.5, 0];  % obstacle center projected onto this slice
-slices(1).pdf_name   = 'DubinsCar_x1x2.pdf';
+N_3d = 100;  
+ax_range = linspace(-2.5, 2.5, N_3d);
+[X1, X2, X3] = meshgrid(ax_range, ax_range, ax_range);
 
-slices(2).build_x   = @(a,b) [a; 0; b];
-slices(2).xlabel     = '$x_1$';
-slices(2).ylabel     = '$x_3$';
-slices(2).title_str  = '$x_1$-$x_3$ slice ($x_2{=}0$)';
-slices(2).traj_idx   = [1, 3];
-slices(2).has_obs    = true;
-slices(2).obs_center = [1.5, 0];
-slices(2).pdf_name   = 'DubinsCar_x1x3.pdf';
+% C_I (original)
+fprintf('Computing C_I (original)...\n');
+CI_orig = compute_CI(X1, X2, X3, k_b, params);
 
-slices(3).build_x   = @(a,b) [0; a; b];
-slices(3).xlabel     = '$x_2$';
-slices(3).ylabel     = '$x_3$';
-slices(3).title_str  = '$x_2$-$x_3$ slice ($x_1{=}0$)';
-slices(3).traj_idx   = [2, 3];
-slices(3).has_obs    = false;      % obstacle at x1=1.5, not visible in x1=0 slice
-slices(3).obs_center = [];
-slices(3).pdf_name   = 'DubinsCar_x2x3.pdf';
+% C_I^e (extended)
+fprintf('Computing C_I^e (extended)...\n');
+CI_BRS = compute_ext_CI(X1, X2, X3, k_b, k_BRS, params);
 
-%% Common geometry
-N_grid = 100;
-ax_range = linspace(-2.5, 2.5, N_grid);
-[GA, GB] = meshgrid(ax_range, ax_range);
-
-theta_circ = linspace(0, 2*pi, 200);
-obs_r = 0.5;
-cb_r = sqrt(c);
-
-%% Generate figures for each slice
-for s = 1:3
-    sl = slices(s);
-    fprintf('Processing %s ...\n', sl.pdf_name);
-
-    % Compute CI on this slice
-    fprintf('Computing C_I (original)...\n');
-    CI_orig = compute_CI_slice(GA, GB, sl.build_x, k_b, params);
-    fprintf('Computing C_I^e (extended)...\n');
-    CI_BRS = compute_ext_CI_slice(GA, GB, sl.build_x, k_b, k_BRS, params);
-
-    % Compute V_BRS on grid
-    V_vals = zeros(size(GA));
-    for ii = 1:size(GA,1)
-        for jj = 1:size(GA,2)
-            pt = sl.build_x(GA(ii,jj), GB(ii,jj));
-            V_vals(ii,jj) = V_BRS(pt);
+% V_BRS on 3D grid
+fprintf('Computing V_BRS on 3D grid...\n');
+V_vals = zeros(size(X1));
+for i = 1:size(X1,1)
+    for j = 1:size(X1,2)
+        for k = 1:size(X1,3)
+            V_vals(i,j,k) = V_BRS([X1(i,j,k); X2(i,j,k); X3(i,j,k)]);
         end
     end
-
-    % Obstacle boundary (if visible in this slice)
-    if sl.has_obs
-        obs_a = sl.obs_center(1) + obs_r*cos(theta_circ);
-        obs_b = sl.obs_center(2) + obs_r*sin(theta_circ);
-    end
-
-    % Backup set boundary (always a circle at origin with radius sqrt(c))
-    cb_a = cb_r*cos(theta_circ);
-    cb_b = cb_r*sin(theta_circ);
-
-    % Trajectory projected onto this slice
-    traj_orig_a = x_orig(:, sl.traj_idx(1));
-    traj_orig_b = x_orig(:, sl.traj_idx(2));
-    traj_BRS_a  = x_BRS(:, sl.traj_idx(1));
-    traj_BRS_b  = x_BRS(:, sl.traj_idx(2));
-
-    % x0 projected
-    x0_a = x0(sl.traj_idx(1));
-    x0_b = x0(sl.traj_idx(2));
-
-    figure(s);
-
-    % Original backup controller
-    subplot(1,2,1); hold on;
-
-    if sl.has_obs
-        Obs_fill = fill(obs_a, obs_b, [1,0.9,0.9], 'EdgeColor','r', 'LineWidth',1.5);
-    end
-    Cb_p = plot(cb_a, cb_b, 'b-', 'LineWidth', 1.5);
-    [~, Ci_p] = contour(GA, GB, CI_orig, [0.5,0.5], 'k--', 'LineWidth', 1.5);
-    Traj_p = plot(traj_orig_a, traj_orig_b, 'Color',[0,0.6,0], 'LineWidth', 1.5);
-    plot(x0_a, x0_b, 'o', 'Color',[0,0.6,0], 'MarkerFaceColor',[0,0.6,0], 'MarkerSize',5);
-
-    xlabel(sl.xlabel, 'Interpreter','latex', 'FontSize',10);
-    ylabel(sl.ylabel, 'Interpreter','latex', 'FontSize',10);
-    title('Use original $k_b$', 'Interpreter','latex', 'FontSize',10);
-
-    if sl.has_obs
-        legend([Obs_fill, Cb_p, Ci_p, Traj_p], ...
-            {'Obstacle','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
-            'Interpreter','latex','Location','southwest','FontSize',9);
-    else
-        legend([Cb_p, Ci_p, Traj_p], ...
-            {'$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
-            'Interpreter','latex','Location','southwest','FontSize',9);
-    end
-    xlim([-2.5,2.5]); ylim([-2.5,2.5]); grid on; axis equal;
-
-    % BRS-based extended backup controller
-    subplot(1,2,2); hold on;
-
-    if sl.has_obs
-        Obs_fill2 = fill(obs_a, obs_b, [1,0.9,0.9], 'EdgeColor','r', 'LineWidth',1.5);
-    end
-    Cb_p2 = plot(cb_a, cb_b, 'b-', 'LineWidth', 1.5);
-    [~, BRS_p] = contour(GA, GB, V_vals, [gam,gam], 'Color',[0,0.5,0], 'LineWidth', 1.5);
-    [~, Ci_p2] = contour(GA, GB, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 1.5);
-    Traj_p2 = plot(traj_BRS_a, traj_BRS_b, 'Color',[0,0.6,0], 'LineWidth', 1.5);
-    plot(x0_a, x0_b, 'o', 'Color',[0,0.6,0], 'MarkerFaceColor',[0,0.6,0], 'MarkerSize',5);
-
-    xlabel(sl.xlabel, 'Interpreter','latex', 'FontSize',10);
-    ylabel(sl.ylabel, 'Interpreter','latex', 'FontSize',10);
-    title('Use BRS-based $k_e$', 'Interpreter','latex', 'FontSize',10);
-
-    if sl.has_obs
-        legend([Obs_fill2, Cb_p2, BRS_p, Ci_p2, Traj_p2], ...
-            {'Obstacle','$\mathcal{C}_B$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory'}, ...
-            'Interpreter','latex','Location','southwest','FontSize',9);
-    else
-        legend([Cb_p2, BRS_p, Ci_p2, Traj_p2], ...
-            {'$\mathcal{C}_B$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory'}, ...
-            'Interpreter','latex','Location','southwest','FontSize',9);
-    end
-    xlim([-2.5,2.5]); ylim([-2.5,2.5]); grid on; axis equal;
-
-    sgtitle(sl.title_str, 'Interpreter','latex', 'FontSize',12);
-    exportgraphics(gcf, sl.pdf_name);
 end
 
-% Control input comparison
+%% Obstacle and C_B spheres
+[obs_sx, obs_sy, obs_sz] = sphere(30);
+obs_sx = 0.5*obs_sx + 1.5;
+obs_sy = 0.5*obs_sy;
+obs_sz = 0.5*obs_sz;
+
+cb_r = sqrt(c);
+[cb_sx, cb_sy, cb_sz] = sphere(30);
+cb_sx = cb_r*cb_sx;
+cb_sy = cb_r*cb_sy;
+cb_sz = cb_r*cb_sz;
+
+%% Figure 1: 3D comparison
+fprintf('Plotting 3D comparison...\n');
+
+figure(1);
+
+% ---- Left: Original k_b ----
+subplot(1,2,1); hold on;
+
+Obs_s = surf(obs_sx, obs_sy, obs_sz, 'FaceColor','r', 'FaceAlpha',0.2, 'EdgeColor','none');
+Cb_s = surf(cb_sx, cb_sy, cb_sz, 'FaceColor','b', 'FaceAlpha',0.2, 'EdgeColor','none');
+Ci_p = patch(isosurface(X1, X2, X3, smooth3(CI_orig), 0.5));
+set(Ci_p, 'FaceColor','k', 'FaceAlpha',0.15, 'EdgeColor','none');
+Traj_p = plot3(x_orig(:,1), x_orig(:,2), x_orig(:,3), 'm', 'LineWidth', 1.5);
+plot3(x0(1), x0(2), x0(3), 'mo', 'MarkerFaceColor','m', 'MarkerSize',5);
+
+xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
+ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
+zlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
+title('Use original $k_b$', 'Interpreter','latex', 'FontSize',10);
+legend([Obs_s, Cb_s, Ci_p, Traj_p], ...
+    {'Obstacle','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
+    'Interpreter','latex','Location','best','FontSize',9);
+xlim([-2.5,2.5]); ylim([-2.5,2.5]); zlim([-2.5,2.5]);
+grid on; axis equal; view(3); lighting gouraud; camlight;
+
+% ---- Right: Extended k_e (BRS-based) ----
+subplot(1,2,2); hold on;
+
+Obs_s2 = surf(obs_sx, obs_sy, obs_sz, 'FaceColor','r', 'FaceAlpha',0.2, 'EdgeColor','none');
+Cb_s2 = surf(cb_sx, cb_sy, cb_sz, 'FaceColor','b', 'FaceAlpha',0.2, 'EdgeColor','none');
+BRS_p = patch(isosurface(X1, X2, X3, V_vals, gam));
+set(BRS_p, 'FaceColor',[0,0.5,0], 'FaceAlpha',0.25, 'EdgeColor','none');
+Ci_p2 = patch(isosurface(X1, X2, X3, smooth3(CI_BRS), 0.5));
+set(Ci_p2, 'FaceColor','k', 'FaceAlpha',0.15, 'EdgeColor','none');
+Traj_p2 = plot3(x_BRS(:,1), x_BRS(:,2), x_BRS(:,3), 'm', 'LineWidth', 1.5);
+plot3(x0(1), x0(2), x0(3), 'mo', 'MarkerFaceColor','m', 'MarkerSize',5);
+
+xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
+ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
+zlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
+title('Use BRS-based $k_e$', 'Interpreter','latex', 'FontSize',10);
+legend([Obs_s2, Cb_s2, BRS_p, Ci_p2, Traj_p2], ...
+    {'Obstacle','$\mathcal{C}_B$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory'}, ...
+    'Interpreter','latex','Location','best','FontSize',9);
+xlim([-2.5,2.5]); ylim([-2.5,2.5]); zlim([-2.5,2.5]);
+grid on; axis equal; view(3); lighting gouraud; camlight;
+
+sgtitle('bCBF-QP: Dubin''s Car 3D Comparison', 'Interpreter','latex', 'FontSize',12);
+exportgraphics(gcf, 'DubinsCar_3D.pdf');
+
+%% Figure 2: Control input comparison
 fprintf('Plotting control inputs...\n');
-figure(4);
+figure(2);
 hold on;
 plot(t_orig(1:end-1), u_orig(:,1), 'b-',  'LineWidth', 1.5);
 plot(t_orig(1:end-1), u_orig(:,2), 'b--', 'LineWidth', 1.5);

@@ -76,8 +76,6 @@ grad_hb = -2*phi_e_T';
 A_ineq(Nd+2,:) = -grad_hb*Phi_e_T*g_x;
 b_ineq(Nd+2) = grad_hb*Phi_e_T*f_x + alpha_b(h_b_T);
 
-disp('A_ineq ='); disp(A_ineq);
-disp('b_ineq ='); disp(b_ineq);
 % Solve QP
 H = eye(m); f = -u_p;
 options = optimset('Display','off');
