@@ -4,7 +4,7 @@
 
 Input constraint U = [-1, 1], safe set C_S = {x : -x1 >= 0}, backup set C_B = {x : -x1 >= 0, -x2 >= 0}, primary controller k_p = 1, backup controller k_b = -1.
 
-2) Example of Pendubot in Section V-A of "Backward reachability for polynomial systems on a finite horizon”.
+2) Example of Pendubot in Section V-A of "Backward reachability for polynomial systems on a finite horizon”. (Didn't focus on this example. Might be able to use later.)
 3) Example of Dubin's car example with obstacle in Section 5.1.1 of "Backward reachability for polynomial systems on a finite horizon”. (Arxiv version)
 
 # Update (2/19): Revised the code to use the time-varying controller as corresponding backup controller of BRS (as a backup set).
@@ -15,6 +15,6 @@ addpath(fullfile(matlabroot,'toolbox','optim','optim'), '-begin');
 rehash;
 # Update (3/19): Uploaded the dubin's car codes. Added terminal condition on computing BRS via SOS when V-step is infeasible. Changed gamma-step bisection to use the previous gamma value since second iteration.
 # Update (3/25): Revised the code based on the idea what Shima suggested in the draft. Previous work on using BRS (approximation) as a backup set with double integrator is sperated in DoubleIntegrator_prev folder. 
-# Update (3/26~): Keep revising... (3/27): Revised dubin's car code.
+# Update (3/26~): Keep revising... (3/27): Revised dubin's car code. Removed titles from plots
 
 
