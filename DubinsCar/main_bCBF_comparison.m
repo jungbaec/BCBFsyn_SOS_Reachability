@@ -25,7 +25,7 @@ params.alpha_b = @(r) 10*r;
 params.ode_opts = odeset('RelTol',1e-6,'AbsTol',1e-6);
 
 % SOS parameters
-params.N_iter = 10;
+params.N_iter = 15;
 params.deg_V = 6;
 params.deg_k = 2;
 params.deg_s = 2;
@@ -169,6 +169,7 @@ grid on; axis equal; view(3); lighting gouraud; camlight;
 % sgtitle({'The bCBF-QP: Dubin''s Car 3D Comparison', ...
 %          'Use original $k_b$ \hspace{4cm} Use BRS-based $k_e$'}, ...
 %          'Interpreter','latex', 'FontSize', 12);
+savefig(gcf, 'DubinsCar_3D.fig');
 exportgraphics(gcf, 'DubinsCar_3D.pdf');
 
 %% Figure 2: Control input comparison
