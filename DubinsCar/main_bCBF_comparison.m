@@ -41,27 +41,27 @@ k_b = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(p
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
-[V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
-
-fprintf('Search V0 complete.\n');
-fprintf('gamma = %.4f\n\n', gam0);
-
-display(V0);
-params.V0 = V0 - gam0;
-
-%% Compute BRS using SOS (Algorithm 1)
-fprintf('Computing BRS via SOS optimization...\n');
-
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
+% 
+% fprintf('Search V0 complete.\n');
+% fprintf('gamma = %.4f\n\n', gam0);
+% 
+% display(V0);
+% params.V0 = V0 - gam0;
+% 
+% %% Compute BRS using SOS (Algorithm 1)
+% fprintf('Computing BRS via SOS optimization...\n');
+% 
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
@@ -139,7 +139,6 @@ plot3(x0(1), x0(2), x0(3), 'mo', 'MarkerFaceColor','m', 'MarkerSize',5);
 xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
 ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
 zlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
-title('Use original $k_b$', 'Interpreter','latex', 'FontSize',10);
 legend([Obs_s, Cb_s, Ci_p, Traj_p], ...
     {'Obstacle','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory'}, ...
     'Interpreter','latex','Location','best','FontSize',9);
@@ -161,14 +160,15 @@ plot3(x0(1), x0(2), x0(3), 'mo', 'MarkerFaceColor','m', 'MarkerSize',5);
 xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
 ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
 zlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
-title('Use BRS-based $k_e$', 'Interpreter','latex', 'FontSize',10);
 legend([Obs_s2, Cb_s2, BRS_p, Ci_p2, Traj_p2], ...
     {'Obstacle','$\mathcal{C}_B$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory'}, ...
     'Interpreter','latex','Location','best','FontSize',9);
 xlim([-2.5,2.5]); ylim([-2.5,2.5]); zlim([-2.5,2.5]);
 grid on; axis equal; view(3); lighting gouraud; camlight;
 
-sgtitle('bCBF-QP: Dubin''s Car 3D Comparison', 'Interpreter','latex', 'FontSize',12);
+% sgtitle({'The bCBF-QP: Dubin''s Car 3D Comparison', ...
+%          'Use original $k_b$ \hspace{4cm} Use BRS-based $k_e$'}, ...
+%          'Interpreter','latex', 'FontSize', 12);
 exportgraphics(gcf, 'DubinsCar_3D.pdf');
 
 %% Figure 2: Control input comparison
@@ -183,7 +183,7 @@ yline(params.u_min, 'k:', 'LineWidth', 1);
 yline(params.u_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
 ylabel('$u$', 'Interpreter','latex', 'FontSize',10);
-title('Control Input Comparison', 'FontSize', 12);
+% title('Control Input Comparison', 'FontSize', 12);
 legend('Orig $u_1$','Orig $u_2$','Ext $u_1$','Ext $u_2$', ...
        'Interpreter','latex', 'Location','best');
 xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;

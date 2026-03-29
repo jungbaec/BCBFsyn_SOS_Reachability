@@ -99,7 +99,7 @@ Traj_orig = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 1.5);
 x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
-title('Use original $k_b$', 'Interpreter', 'latex', 'FontSize', 8);
+% title('Use original $k_b$', 'Interpreter', 'latex', 'FontSize', 8);
 legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
@@ -126,13 +126,13 @@ Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 1.5);
 x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
-title('Use BRS-based $k_e$', 'Interpreter', 'latex', 'FontSize', 8);
+% title('Use BRS-based $k_e$', 'Interpreter', 'latex', 'FontSize', 8);
 legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, BRS_Bound, Ci_BRS, Traj_BRS], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory'}, ...
        'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
 xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
 
-sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
+% sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
 exportgraphics(gcf,'Original v.s. BRS.pdf')
 
 % Control input comparison
@@ -144,7 +144,7 @@ yline(params.u_min, 'k:', 'LineWidth', 1);
 yline(params.u_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 10);
-title('Control Input Comparison', 'FontSize', 12);
+% title('Control Input Comparison', 'FontSize', 12);
 legend('Original', 'BRS', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
 xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;
 exportgraphics(gcf,'Control input comparison.pdf')
