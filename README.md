@@ -15,6 +15,6 @@ addpath(fullfile(matlabroot,'toolbox','optim','optim'), '-begin');
 rehash;
 # Update (3/19): Uploaded the dubin's car codes. Added terminal condition on computing BRS via SOS when V-step is infeasible. Changed gamma-step bisection to use the previous gamma value since second iteration.
 # Update (3/25): Revised the code based on the idea what Shima suggested in the draft. Previous work on using BRS (approximation) as a backup set with double integrator is sperated in DoubleIntegrator_prev folder. 
-# Update (3/26~): Keep revising... (3/27): Revised dubin's car code.
+# Update (3/26~): Keep revising... (3/27): Revised dubin's car code. Removed titles from plots
 
 
