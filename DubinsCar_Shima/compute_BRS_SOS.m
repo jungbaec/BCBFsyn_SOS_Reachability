@@ -1,5 +1,5 @@
 function [V, k1, k2, gam] = compute_BRS_SOS(params)
-% Implements Algorithm 1 (sosopt1) for Dubin's car with obstacle
+% Implements Algorithm 1 (sosopt) for Dubin's car with obstacle
 % Safe set: h(x) = (x1-1.5)^2 + x2^2 + x3^2 - 0.25 >= 0
 % Backup set: h_b(x) = c - x'*x >= 0
 

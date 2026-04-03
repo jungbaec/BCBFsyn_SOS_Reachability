@@ -1,18 +1,19 @@
-function eval_fn = build_V_evaluator(V_poly)
-% Convert SOSTOOLS pvar polynomial V(t,x1,x2) into a fast numeric
-% evaluation function at t=0.
+function eval_fn = build_k_evaluator(k_poly, u_min, u_max)
+% Convert SOSTOOLS pvar polynomial k(x1,x2) into a fast numeric
+% evaluation function. Now k_poly does not depend on t
 %
 % Usage:
-%   eval_fn = build_V_evaluator(V_poly);
-%   val = eval_fn(x_vec);  % x_vec = [x1; x2]
-
-pvar t;
-V_at_0 = subs(V_poly, t, 0);
+%   eval_fn = build_k_evaluator(k_poly, u_min, u_max);
+%   u = eval_fn(x_vec);  % x_vec = [x1; x2]
 
 target_vars = {'x1', 'x2'};
-[coeffs, degs] = extract_poly(V_at_0, target_vars);
+[coeffs, degs] = extract_poly(k_poly, target_vars);
 
-eval_fn = @(x_vec) eval_mono([x_vec(1); x_vec(2)], coeffs, degs);
+eval_fn = @(x_vec) sat(eval_mono(x_vec(:), coeffs, degs), u_min, u_max);
+end
+
+function u = sat(u_raw, u_min, u_max)
+u = max(u_min, min(u_max, u_raw));
 end
 
 function val = eval_mono(v, coeffs, degs)
