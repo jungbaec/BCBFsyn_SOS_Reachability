@@ -74,7 +74,7 @@ fprintf('Simulating with BRS-based extended backup controller...\n');
 [t_BRS,x_BRS,u_BRS] = simulate_ext_bCBF_QP(x0, t_span, k_p, k_BRS, params);
 
 %% Compute Controlled Invariant Sets
-fprintf('Computing controlled invariant sets C_I...\n');
+fprintf('Computing controlled invariant sets...\n');
 
 x1_grid = linspace(-3, 0.5, 200);
 x2_grid = linspace(-3, 3, 400);

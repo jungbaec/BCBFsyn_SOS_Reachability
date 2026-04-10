@@ -43,7 +43,7 @@ opts.solver  = 'mosek'; % 'sedumi' or 'mosek'
 opts.verbose = 0;
 fprintf('Starting Algorithm 1 (N_iter = %d)...\n\n', N_iter);
 
-%% Algorithm 2
+%% Algorithm 1
 for j = 1:N_iter
     fprintf('Iteration %d:\n', j);
     

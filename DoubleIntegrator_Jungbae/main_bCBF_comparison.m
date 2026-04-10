@@ -33,7 +33,7 @@ params.deg_s = 2;
 h_b = @(x) -x(1) - 2 - 0.5*(x(2) + 1)^2;
 k_b = @(x) -1;
 
-%% Compute BRS using SOS (Algorithm 2)
+%% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
 [V, k, gam] = compute_BRS_SOS(params);
@@ -68,10 +68,10 @@ fprintf('Simulating with BRS-based extended backup controller...\n');
 [t_BRS,x_BRS,u_BRS] = simulate_ext_bCBF_QP(x0, t_span, k_p, k_b, k_BRS, h_b, h_BRS, params);
 
 %% Compute Controlled Invariant Sets
-fprintf('Computing controlled invariant sets C_I...\n');
+fprintf('Computing controlled invariant sets...\n');
 
-x1_grid = linspace(-3, 0.5, 200);
-x2_grid = linspace(-3, 3, 400);
+x1_grid = linspace(-4, 0.5, 400);
+x2_grid = linspace(-4, 4, 800);
 [X1, X2] = meshgrid(x1_grid, x2_grid);
 
 CI_orig = compute_CI(X1, X2, k_b, h_b, params);
@@ -87,47 +87,98 @@ for i = 1:size(X1,1)
     end
 end
  
+%% Compute backup flows from trajectory sample points
+fprintf('Computing backup flows...\n');
+ 
+T_flow = params.T;
+Nd_flow = 100;
+Delta_flow = T_flow / Nd_flow;
+N_skip = 10;  % Sample every N_skip-th trajectory point
+ 
+% phi_b: flows under original k_b
+idx_orig = 1:N_skip:size(x_orig,1);
+flows_orig = cell(length(idx_orig),1);
+for ii = 1:length(idx_orig)
+    phi = x_orig(idx_orig(ii),:)';
+    traj = zeros(Nd_flow+1, 2);  traj(1,:) = phi';
+    for kk = 1:Nd_flow
+        phi = phi + Delta_flow*[phi(2); k_b(phi)];
+        traj(kk+1,:) = phi';
+    end
+    flows_orig{ii} = traj;
+end
+ 
+% phi_e: flows under extended k_e
+idx_BRS = 1:N_skip:size(x_BRS,1);
+flows_BRS = cell(length(idx_BRS),1);
+for ii = 1:length(idx_BRS)
+    phi = x_BRS(idx_BRS(ii),:)';
+    traj = zeros(Nd_flow+1, 2);  traj(1,:) = phi';
+    for kk = 1:Nd_flow
+        if h_b(phi) >= 0
+            u_e = k_b(phi);
+        else
+            u_e = k_BRS(phi);
+        end
+        phi = phi + Delta_flow*[phi(2); u_e];
+        traj(kk+1,:) = phi';
+    end
+    flows_BRS{ii} = traj;
+end
+ 
 %% Visualization
 fprintf('Plotting...\n');
 figure(1);
  
 % Original
 subplot(1,2,1); hold on;
-Cs_orig = fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
-X_sub_Cs_orig = fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
-Safe_Bound_orig = plot([0,0], [-3,3], 'b-', 'LineWidth', 1.5);
+Cs_orig = fill([0,-4,-4,0], [-4,-4,4,4], [0.9,1,0.9], 'EdgeColor','none');
+X_sub_Cs_orig = fill([0,0.5,0.5,0], [-4,-4,4,4], [1,0.9,0.9], 'EdgeColor','none');
+Safe_Bound_orig = plot([0,0], [-4,4], 'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
  
-[~, Cb_orig] = contourf(X1, X2, h_b_vals >= 0, [0.5,1.5]);
+[~, Cb_orig] = contourf(X1, X2, h_b_vals, [0,0]);
 set(Cb_orig, 'FaceColor', [0.8,0.8,1], 'FaceAlpha', 0.3, 'EdgeColor', 'b', 'LineWidth', 1.5);
 [~, Ci_orig] = contour(X1, X2, CI_orig, [0.5,0.5], 'k--', 'LineWidth', 1.5);
+ 
+% Backup flows
+for ii = 1:length(flows_orig)
+    phi_orig = plot(flows_orig{ii}(:,1), flows_orig{ii}(:,2), '--', ...
+        'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
+end
+ 
 Traj_orig = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 1.5);
 x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
-% title('Original: $\mathcal{C}_B = \{x : -x_1 - 2 - 0.5(x_2 + 1)^2 \geq 0\}$', 'Interpreter', 'latex', 'FontSize', 8);
-legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig], ...
-       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory'}, ...
-       'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
-xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
+legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig, phi_orig], ...
+       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory', '$\phi_b(\tau,x)$'}, ...
+       'Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 9);
+xlim([-4, 0]); ylim([-4, 4]); grid on; axis equal;
  
 % BRS-based
 subplot(1,2,2); hold on;
-Cs_BRS = fill([0,-3,-3,0], [-3,-3,3,3], [0.9,1,0.9], 'EdgeColor','none');
-X_sub_Cs_BRS = fill([0,0.5,0.5,0], [-3,-3,3,3], [1,0.9,0.9], 'EdgeColor','none');
-Safe_Bound_BRS = plot([0,0], [-3,3], 'b-', 'LineWidth', 1.5);
+Cs_BRS = fill([0,-4,-4,0], [-4,-4,4,4], [0.9,1,0.9], 'EdgeColor','none');
+X_sub_Cs_BRS = fill([0,0.5,0.5,0], [-4,-4,4,4], [1,0.9,0.9], 'EdgeColor','none');
+Safe_Bound_BRS = plot([0,0], [-4,4], 'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
  
-[~, Cb_BRS] = contourf(X1, X2, h_BRS_vals >= 0, [0.5,1.5]);
+[~, Cb_BRS] = contourf(X1, X2, h_BRS_vals, [0,0]);
 set(Cb_BRS, 'FaceColor', [0.8,0.8,1], 'FaceAlpha', 0.3, 'EdgeColor', 'b', 'LineWidth', 1.5);
 [~, Ci_BRS] = contour(X1, X2, CI_BRS, [0.5,0.5], 'k--', 'LineWidth', 1.5);
+ 
+% Backup flows
+for ii = 1:length(flows_BRS)
+    phi_BRS = plot(flows_BRS{ii}(:,1), flows_BRS{ii}(:,2), '--', ...
+        'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
+end
+ 
 Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 1.5);
 x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
 xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
-% title('BRS: $\mathcal{C}_B = \Omega^V_{0,\gamma}$', 'Interpreter', 'latex', 'FontSize', 8);
-legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS], ...
-       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I^e$', 'Trajectory'}, ...
-       'Interpreter', 'latex', 'Location', 'southwest', 'FontSize', 9);
-xlim([-3, 0]); ylim([-3, 3]); grid on; axis equal;
+legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS, phi_BRS], ...
+       {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory', '$\phi_e(\tau,x)$'}, ...
+       'Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 9);
+xlim([-4, 0]); ylim([-4, 4]); grid on; axis equal;
  
 % sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
 exportgraphics(gcf, 'Original v.s. BRS.pdf');

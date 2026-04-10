@@ -38,7 +38,7 @@ params.c = c;
 
 % Backup controller and backup set
 k_b = @(x) [max(params.u_min, min(params.u_max, -x(1))); max(params.u_min, min(params.u_max, -x(2)))];
-h_b = @(x) c - x'*x;
+h_b = @(x) c - (x(1)^2 + x(2)^2 + x(3)^2);
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
