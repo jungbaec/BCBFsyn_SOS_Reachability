@@ -11,7 +11,7 @@ N_iter  = params.N_iter;
 deg_V   = params.deg_V;
 deg_k   = params.deg_k;
 deg_s   = params.deg_s;
-eps_sos = 1e-3;
+eps_sos = 1e-4;
 bis_tol = 1e-3;
 
 %% Polynomial variables & system
@@ -35,7 +35,7 @@ A = [eye(2); -eye(2)];
 b = [params.u_max; params.u_max; -params.u_min; -params.u_min];
 
 %% Initialize with warm-start V^0
-V = params.V0;
+V = x1^2 + x2^2 + x3^2 - c;
 gam_list = [];
 
 %% Solver options

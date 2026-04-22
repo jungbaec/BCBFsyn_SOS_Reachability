@@ -1,4 +1,4 @@
-%% bCBF-QP Comparison: Original vs BRS-based (Previous formulation)
+%% bCBF-QP Comparison: Original vs BRS-based 
 %
 % Compares two bCBF-QP approaches for double integrator:
 % 1. Original: C_B = {x : -x1 - 2 - 0.5*(x2 + 1)^2 >= 0}, k_b = -1
@@ -193,6 +193,6 @@ yline(params.u_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 10);
 ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 10);
 % title('Control Input Comparison', 'FontSize', 12);
-legend('Original', 'BRS', '$u_{min}$, $u_{max}$', 'Interpreter', 'latex', 'Location', 'best');
+legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'best');
 xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;
 exportgraphics(gcf, 'Control input comparison.pdf');

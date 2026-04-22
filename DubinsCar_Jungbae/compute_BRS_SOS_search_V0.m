@@ -9,7 +9,7 @@ T1      = params.T1;
 deg_V   = params.deg_V;
 deg_k   = params.deg_k;
 deg_s   = params.deg_s;
-eps_sos = 1e-3;
+eps_sos = 1e-4;
 bis_tol = 1e-3;
 
 %% Polynomial variables & system

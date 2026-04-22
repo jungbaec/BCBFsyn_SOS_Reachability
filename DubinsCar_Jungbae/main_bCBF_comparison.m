@@ -42,13 +42,13 @@ h_b = @(x) c - (x(1)^2 + x(2)^2 + x(3)^2);
 
 %% Relaxed solve to search high-degree V^0
 fprintf('Relaxed solve to search high-degree V0...\n');
-[V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
-
-fprintf('Search V0 complete.\n');
-fprintf('gamma = %.4f\n\n', gam0);
-
-display(V0);
-params.V0 = V0 - gam0;
+% [V0, ~, ~, gam0] = compute_BRS_SOS_search_V0(params);
+% 
+% fprintf('Search V0 complete.\n');
+% fprintf('gamma = %.4f\n\n', gam0);
+% 
+% display(V0);
+% params.V0 = V0 - gam0;
 
 %% Compute BRS using SOS (Algorithm 2)
 fprintf('Computing BRS via SOS optimization...\n');

@@ -96,7 +96,7 @@ h_BRS = @(x) gam - V_BRS(x);
 fprintf('Simulating trajectories...\n');
 
 % Primary controller
-k_p = @(x) [params.u1_max; params.u2_max]; 
+k_p = @(x) [(params.u1_max + params.u1_min)/2; params.u2_max]; 
 T_sim = 5;
 t_span = 0:params.dt:T_sim;
 x0 = [-0.05; 0.4; -0.15; 0.8]; % Initial condition
@@ -155,7 +155,7 @@ fprintf('Computing backup flows...\n');
 T_flow = params.T;
 Nd_flow = 100;
 Delta_flow = T_flow / Nd_flow;
-N_skip = 20;
+N_skip = 10;
  
 % phi_b: flows under original k_b
 idx_orig = 1:N_skip:size(x_orig,1);
@@ -244,7 +244,7 @@ xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_left = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory','$\phi_b(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',6);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',9);
 lgd_left.Layout.Tile = 'south';
 
 t_right = tiledlayout(t_main, 2, 1, 'TileSpacing', 'compact');
@@ -296,10 +296,11 @@ xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_right = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory','$\phi_e(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',6);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',9);
 lgd_right.Layout.Tile = 'south';
-savefig(gcf, 'Quadrotor_BRS_slices.fig');
-exportgraphics(gcf, 'Quadrotor_BRS_slices.pdf');
+set(gcf,'Units','inches','Position',[1 1 12 8]);
+savefig(gcf,'Quadrotor_BRS_slices.fig');
+exportgraphics(gcf,'Quadrotor_BRS_slices.pdf','ContentType','vector');
  
 %% Figure 2: State trajectories 
 figure(2); 
@@ -317,7 +318,7 @@ for ii = 1:4
     end
     grid on; xlim([0 T_sim]);
 end
-exportgraphics(gcf, 'Quadrotor_trajectories.pdf');
+exportgraphics(gcf,'Quadrotor_trajectories.pdf');
  
 %% Figure 3: Control inputs
 figure(3);
@@ -328,7 +329,7 @@ yline(params.u1_min, 'k:', 'LineWidth', 1);
 yline(params.u1_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
 ylabel('$u_1$', 'Interpreter','latex', 'FontSize',10);
-legend('Original','BRS','$u_{min}$, $u_{max}$', 'Interpreter','latex','Location','best');
+legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
 xlim([0, T_sim]); ylim([params.u1_min-0.2, params.u1_max+0.2]); grid on;
  
 subplot(2,1,2); hold on;
@@ -338,7 +339,7 @@ yline(params.u2_min, 'k:', 'LineWidth', 1);
 yline(params.u2_max, 'k:', 'LineWidth', 1);
 xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
 ylabel('$u_2$', 'Interpreter','latex', 'FontSize',10);
-legend('Original','BRS','$u_{min}$, $u_{max}$', 'Interpreter','latex','Location','best');
+legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
 xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on;
  
-exportgraphics(gcf, 'Control input comparison.pdf');
+exportgraphics(gcf,'Control input comparison.pdf');
