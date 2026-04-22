@@ -71,16 +71,16 @@ params.deg_s = 2;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 u_min_vec = [params.u1_min; params.u2_min];
@@ -122,6 +122,8 @@ x2_grid = linspace(-bds(2)*1.3, bds(2)*1.3, 200);
 fprintf('C_I on (x1, x2)...\n');
 CI_12_orig = compute_CI_slice(X1, X2, [1,2], k_b, params);
 CI_12_ext  = compute_ext_CI_slice(X1, X2, [1,2], k_b, k_BRS, h_b, h_BRS, params);
+CI_12_orig = imgaussfilt(double(CI_12_orig), 2);
+CI_12_ext  = imgaussfilt(double(CI_12_ext), 2);
  
 % Grid for (x3, x4) slice
 x3_grid = linspace(-bds(3)*1.3, bds(3)*1.3, 200); 
@@ -131,6 +133,8 @@ x4_grid = linspace(-bds(4)*1.3, bds(4)*1.3, 400);
 fprintf('C_I on (x3, x4)...\n');
 CI_34_orig = compute_CI_slice(X3, X4, [3,4], k_b, params);
 CI_34_ext  = compute_ext_CI_slice(X3, X4, [3,4], k_b, k_BRS, h_b, h_BRS, params);
+CI_34_orig = imgaussfilt(double(CI_34_orig), 2);
+CI_34_ext  = imgaussfilt(double(CI_34_ext), 2);
  
 %% Compute h_b and h_BRS on grids
 h_b_12 = zeros(size(X1));  h_BRS_12 = zeros(size(X1));
