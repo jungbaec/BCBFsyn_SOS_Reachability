@@ -71,16 +71,16 @@ params.deg_s = 2;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 u_min_vec = [params.u1_min; params.u2_min];
@@ -304,7 +304,7 @@ lgd_right = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
 lgd_right.Layout.Tile = 'south';
 set(gcf,'Units','inches','Position',[1 1 12 8]);
 savefig(gcf,'Quadrotor_BRS_slices.fig');
-exportgraphics(gcf,'Quadrotor_BRS_slices.pdf','ContentType','vector');
+exportgraphics(gcf,'Quadrotor_BRS_slices.pdf');
  
 %% Figure 2: State trajectories 
 figure(2); 
@@ -326,7 +326,7 @@ exportgraphics(gcf,'Quadrotor_trajectories.pdf');
  
 %% Figure 3: Control inputs
 figure(3);
-subplot(2,1,1); hold on;
+subplot(1,2,1); hold on;
 plot(t_orig(1:end-1), u_orig(:,1), 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS(:,1), 'r--', 'LineWidth', 1.5);
 yline(params.u1_min, 'k:', 'LineWidth', 1);
@@ -336,7 +336,7 @@ ylabel('$u_1$', 'Interpreter','latex', 'FontSize',10);
 legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
 xlim([0, T_sim]); ylim([params.u1_min-0.2, params.u1_max+0.2]); grid on;
  
-subplot(2,1,2); hold on;
+subplot(1,2,2); hold on;
 plot(t_orig(1:end-1), u_orig(:,2), 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS(:,2), 'r--', 'LineWidth', 1.5);
 yline(params.u2_min, 'k:', 'LineWidth', 1);
@@ -345,5 +345,6 @@ xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
 ylabel('$u_2$', 'Interpreter','latex', 'FontSize',10);
 legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
 xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on;
- 
+
+set(gcf,'Units','inches','Position',[1 1 10 3.5]);
 exportgraphics(gcf,'Control input comparison.pdf');
