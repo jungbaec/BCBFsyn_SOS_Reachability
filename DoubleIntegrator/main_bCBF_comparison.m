@@ -36,15 +36,15 @@ k_b = @(x) -1;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k);
-
-save('BRS_SOS_result.mat', 'V', 'k', 'gam');
+% [V, k, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
@@ -129,9 +129,10 @@ end
 %% Visualization
 fprintf('Plotting...\n');
 figure(1);
- 
+tiledlayout(1,2, 'TileSpacing','compact', 'Padding','tight');
+
 % Original
-subplot(1,2,1); hold on;
+nexttile; hold on;
 Cs_orig = fill([0,-4,-4,0], [-4,-4,4,4], [0.9,1,0.9], 'EdgeColor','none');
 X_sub_Cs_orig = fill([0,0.5,0.5,0], [-4,-4,4,4], [1,0.9,0.9], 'EdgeColor','none');
 Safe_Bound_orig = plot([0,0], [-4,4], 'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
@@ -148,15 +149,15 @@ end
  
 Traj_orig = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 1.5);
 x0_orig = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
-ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig, phi_orig], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory', '$\phi_b(\tau,x)$'}, ...
-       'Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 9);
-xlim([-4, 0]); ylim([-4, 4]); grid on; axis equal;
+       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 10);
+xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
  
 % BRS-based
-subplot(1,2,2); hold on;
+nexttile; hold on;
 Cs_BRS = fill([0,-4,-4,0], [-4,-4,4,4], [0.9,1,0.9], 'EdgeColor','none');
 X_sub_Cs_BRS = fill([0,0.5,0.5,0], [-4,-4,4,4], [1,0.9,0.9], 'EdgeColor','none');
 Safe_Bound_BRS = plot([0,0], [-4,4], 'Color', [0.7,0.7,0.7], 'LineWidth', 0.8);
@@ -173,26 +174,27 @@ end
  
 Traj_BRS = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 1.5);
 x0_BRS = plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 10);
-ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 10);
+xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS, phi_BRS], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory', '$\phi_e(\tau,x)$'}, ...
-       'Interpreter', 'latex', 'Location', 'northeast', 'FontSize', 9);
-xlim([-4, 0]); ylim([-4, 4]); grid on; axis equal;
- 
+       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 10);
+xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
+
 % sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
 exportgraphics(gcf, 'Original v.s. BRS.pdf');
- 
+
 % Control input comparison
 figure(2);
 hold on;
 plot(t_orig(1:end-1), u_orig, 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS, 'r--', 'LineWidth', 1.5);
-yline(params.u_min, 'k:', 'LineWidth', 1);
-yline(params.u_max, 'k:', 'LineWidth', 1);
-xlabel('Time (s)', 'Interpreter', 'latex', 'FontSize', 10);
-ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 10);
+yline(params.u_min, 'k:', 'LineWidth', 1.5);
+yline(params.u_max, 'k:', 'LineWidth', 1.5);
+xlabel('time (s)', 'Interpreter', 'latex', 'FontSize', 14);
+ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 14);
 % title('Control Input Comparison', 'FontSize', 12);
-legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'best');
-xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on;
+legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'southeast', 'FontSize', 10);
+xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on; daspect([4 1 1]);
+set(gcf,'Units','inches','Position',[1 1 5 3]);
 exportgraphics(gcf, 'Control input comparison.pdf');

@@ -71,16 +71,16 @@ params.deg_s = 2;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 u_min_vec = [params.u1_min; params.u2_min];
@@ -198,7 +198,7 @@ end
 fprintf('Plotting...\n');
 figure(1); 
 
-t_main = tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+t_main = tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'tight');
 t_left = tiledlayout(t_main, 2, 1, 'TileSpacing', 'compact');
 t_left.Layout.Tile = 1;
 
@@ -220,8 +220,8 @@ for ii = 1:length(flows_orig)
 end
 Traj_h = plot(x_orig(:,1), x_orig(:,2), 'r-', 'LineWidth', 1.5);
 plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
-ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
+xlabel('$x_1$', 'Interpreter','latex', 'FontSize',14);
+ylabel('$x_2$', 'Interpreter','latex', 'FontSize',14);
 xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 % Original, (x3,x4), x1 = x2 = 0
@@ -242,13 +242,13 @@ for ii = 1:length(flows_orig)
 end
 Traj_h = plot(x_orig(:,3), x_orig(:,4), 'r-', 'LineWidth', 1.5);
 plot(x0(3), x0(4), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
-ylabel('$x_4$', 'Interpreter','latex', 'FontSize',10);
+xlabel('$x_3$', 'Interpreter','latex', 'FontSize',14);
+ylabel('$x_4$', 'Interpreter','latex', 'FontSize',14);
 xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_left = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory','$\phi_b(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',9);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',10);
 lgd_left.Layout.Tile = 'south';
 
 t_right = tiledlayout(t_main, 2, 1, 'TileSpacing', 'compact');
@@ -272,8 +272,8 @@ for ii = 1:length(flows_BRS)
 end
 Traj_h = plot(x_BRS(:,1), x_BRS(:,2), 'r-', 'LineWidth', 1.5);
 plot(x0(1), x0(2), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_1$', 'Interpreter','latex', 'FontSize',10);
-ylabel('$x_2$', 'Interpreter','latex', 'FontSize',10);
+xlabel('$x_1$', 'Interpreter','latex', 'FontSize',14);
+ylabel('$x_2$', 'Interpreter','latex', 'FontSize',14);
 xlim([-xL,xL]); ylim([-yL,yL]); grid on;
  
 % Extended, (x3,x4), x1 = x2 = 0
@@ -294,15 +294,14 @@ for ii = 1:length(flows_BRS)
 end
 Traj_h = plot(x_BRS(:,3), x_BRS(:,4), 'r-', 'LineWidth', 1.5);
 plot(x0(3), x0(4), 'ro', 'MarkerFaceColor', 'r', 'MarkerSize', 5);
-xlabel('$x_3$', 'Interpreter','latex', 'FontSize',10);
-ylabel('$x_4$', 'Interpreter','latex', 'FontSize',10);
+xlabel('$x_3$', 'Interpreter','latex', 'FontSize',14);
+ylabel('$x_4$', 'Interpreter','latex', 'FontSize',14);
 xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_right = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory','$\phi_e(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',3,'FontSize',9);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',10);
 lgd_right.Layout.Tile = 'south';
-set(gcf,'Units','inches','Position',[1 1 12 8]);
 savefig(gcf,'Quadrotor_BRS_slices.fig');
 exportgraphics(gcf,'Quadrotor_BRS_slices.pdf');
  
@@ -313,12 +312,10 @@ for ii = 1:4
     subplot(2,2,ii); hold on;
     plot(t_orig, x_orig(:,ii), 'b-', 'LineWidth', 1.5);
     plot(t_BRS, x_BRS(:,ii), 'r--', 'LineWidth', 1.5);
-    yline( bds(ii), 'k:', 'LineWidth', 1);
-    yline(-bds(ii), 'k:', 'LineWidth', 1);
-    xlabel('Time (s)', 'Interpreter','latex');
-    ylabel(state_labels{ii}, 'Interpreter','latex', 'FontSize',10);
+    xlabel('Time (s)', 'Interpreter','latex','FontSize',14);
+    ylabel(state_labels{ii}, 'Interpreter','latex','FontSize',14);
     if ii == 1
-        legend('Original','BRS', 'Interpreter','latex','Location','best','FontSize',7); 
+        legend('Original','BRS', 'Interpreter','latex','Location','best','FontSize',10); 
     end
     grid on; xlim([0 T_sim]);
 end
@@ -326,25 +323,27 @@ exportgraphics(gcf,'Quadrotor_trajectories.pdf');
  
 %% Figure 3: Control inputs
 figure(3);
-subplot(1,2,1); hold on;
+tiledlayout(1,2, 'TileSpacing','compact', 'Padding','tight');
+
+nexttile; hold on;
 plot(t_orig(1:end-1), u_orig(:,1), 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS(:,1), 'r--', 'LineWidth', 1.5);
-yline(params.u1_min, 'k:', 'LineWidth', 1);
-yline(params.u1_max, 'k:', 'LineWidth', 1);
-xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
-ylabel('$u_1$', 'Interpreter','latex', 'FontSize',10);
-legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
+yline(params.u1_min, 'k:', 'LineWidth', 1.5);
+yline(params.u1_max, 'k:', 'LineWidth', 1.5);
+xlabel('time (s)', 'Interpreter','latex', 'FontSize',14);
+ylabel('$u_1$', 'Interpreter','latex', 'FontSize',14);
+legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
 xlim([0, T_sim]); ylim([params.u1_min-0.2, params.u1_max+0.2]); grid on;
  
-subplot(1,2,2); hold on;
+nexttile; hold on;
 plot(t_orig(1:end-1), u_orig(:,2), 'b-', 'LineWidth', 1.5);
 plot(t_BRS(1:end-1), u_BRS(:,2), 'r--', 'LineWidth', 1.5);
-yline(params.u2_min, 'k:', 'LineWidth', 1);
-yline(params.u2_max, 'k:', 'LineWidth', 1);
-xlabel('Time (s)', 'Interpreter','latex', 'FontSize',10);
-ylabel('$u_2$', 'Interpreter','latex', 'FontSize',10);
-legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast');
+yline(params.u2_min, 'k:', 'LineWidth', 1.5);
+yline(params.u2_max, 'k:', 'LineWidth', 1.5);
+xlabel('time (s)', 'Interpreter','latex', 'FontSize',14);
+ylabel('$u_2$', 'Interpreter','latex', 'FontSize',14);
+legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
 xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on;
 
-set(gcf,'Units','inches','Position',[1 1 10 3.5]);
+set(gcf,'Units','inches','Position',[1 1 10 3]);
 exportgraphics(gcf,'Control input comparison.pdf');
