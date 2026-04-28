@@ -342,8 +342,8 @@ yline(params.u2_min, 'k:', 'LineWidth', 1.5);
 yline(params.u2_max, 'k:', 'LineWidth', 1.5);
 xlabel('time (s)', 'Interpreter','latex', 'FontSize',14);
 ylabel('$u_2$', 'Interpreter','latex', 'FontSize',14);
-legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
-xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on;
+% legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
+xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on; 
 
-set(gcf,'Units','inches','Position',[1 1 10 3]);
+set(gcf,'Units','inches','Position',[1 1 6 3]);
 exportgraphics(gcf,'Control input comparison.pdf');

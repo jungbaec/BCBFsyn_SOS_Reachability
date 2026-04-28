@@ -36,15 +36,15 @@ k_b = @(x) -1;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-% [V, k, gam] = compute_BRS_SOS(params);
-% 
-% fprintf('BRS computation complete.\n');
-% fprintf('gamma = %.4f\n\n', gam);
-% 
-% display(V);
-% display(k);
-% 
-% save('BRS_SOS_result.mat', 'V', 'k', 'gam');
+[V, k, gam] = compute_BRS_SOS(params);
+
+fprintf('BRS computation complete.\n');
+fprintf('gamma = %.4f\n\n', gam);
+
+display(V);
+display(k);
+
+save('BRS_SOS_result.mat', 'V', 'k', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
