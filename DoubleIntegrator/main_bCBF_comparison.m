@@ -153,7 +153,7 @@ xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig, phi_orig], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory', '$\phi_b(\tau,x)$'}, ...
-       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 10);
+       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 14);
 xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
  
 % BRS-based
@@ -178,13 +178,14 @@ xlabel('$x_1$', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS, phi_BRS], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory', '$\phi_e(\tau,x)$'}, ...
-       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 10);
+       'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 14);
 xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
 
 % sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
+set(gcf,'Units','inches','Position',[1 1 7 4]);
 exportgraphics(gcf, 'Original v.s. BRS.pdf');
 
-% Control input comparison
+% Safe control input comparison
 figure(2);
 hold on;
 plot(t_orig(1:end-1), u_orig, 'b-', 'LineWidth', 1.5);
@@ -194,7 +195,7 @@ yline(params.u_max, 'k:', 'LineWidth', 1.5);
 xlabel('time (s)', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 14);
 % title('Control Input Comparison', 'FontSize', 12);
-legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'southeast', 'FontSize', 10);
-xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); grid on; daspect([4 1 1]);
-set(gcf,'Units','inches','Position',[1 1 5 3]);
+legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'southeast', 'FontSize', 14);
+xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); 
+set(gcf,'Units','inches','Position',[1 1 7 4]);
 exportgraphics(gcf, 'Control input comparison.pdf');

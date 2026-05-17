@@ -71,16 +71,16 @@ params.deg_s = 2;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k1, k2, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k1);
-display(k2);
-
-save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+% [V, k1, k2, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k1);
+% display(k2);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 u_min_vec = [params.u1_min; params.u2_min];
@@ -135,7 +135,7 @@ CI_34_orig = compute_CI_slice(X3, X4, [3,4], k_b, params);
 CI_34_ext  = compute_ext_CI_slice(X3, X4, [3,4], k_b, k_BRS, h_b, h_BRS, params);
 CI_34_orig = imgaussfilt(double(CI_34_orig), 2);
 CI_34_ext  = imgaussfilt(double(CI_34_ext), 2);
- 
+
 %% Compute h_b and h_BRS on grids
 h_b_12 = zeros(size(X1));  h_BRS_12 = zeros(size(X1));
 for i = 1:size(X1,1)
@@ -248,7 +248,7 @@ xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_left = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\mathcal{C}_B$','$\mathcal{C}_I$','Trajectory','$\phi_b(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',10);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',14);
 lgd_left.Layout.Tile = 'south';
 
 t_right = tiledlayout(t_main, 2, 1, 'TileSpacing', 'compact');
@@ -300,25 +300,28 @@ xlim([-xL,xL]); ylim([-yL,yL]); grid on;
 
 lgd_right = legend([Cs_h, X_h, Cb_h, Ci_h, Traj_h, flow_h], ...
     {'$\mathcal{C}_S$','$\mathcal{X}\backslash\mathcal{C}_S$','$\Omega^V_{0,\gamma}$','$\mathcal{C}_I^e$','Trajectory','$\phi_e(\tau,x)$'}, ...
-    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',10);
+    'Interpreter','latex','Orientation','horizontal','NumColumns',2,'FontSize',14);
 lgd_right.Layout.Tile = 'south';
 savefig(gcf,'Quadrotor_BRS_slices.fig');
+set(gcf,'Units','inches','Position',[1 1 6.5 6]);
 exportgraphics(gcf,'Quadrotor_BRS_slices.pdf');
  
 %% Figure 2: State trajectories 
 figure(2); 
+tiledlayout(2,2, 'TileSpacing','compact', 'Padding','tight');
 state_labels = {'$x_1$','$x_2$','$x_3$','$x_4$'};
 for ii = 1:4
-    subplot(2,2,ii); hold on;
+    nexttile; hold on;
     plot(t_orig, x_orig(:,ii), 'b-', 'LineWidth', 1.5);
     plot(t_BRS, x_BRS(:,ii), 'r--', 'LineWidth', 1.5);
-    xlabel('Time (s)', 'Interpreter','latex','FontSize',14);
+    xlabel('time (s)', 'Interpreter','latex','FontSize',14);
     ylabel(state_labels{ii}, 'Interpreter','latex','FontSize',14);
     if ii == 1
-        legend('Original','BRS', 'Interpreter','latex','Location','best','FontSize',10); 
+        legend('Original','BRS', 'Interpreter','latex','Location','best','FontSize',14); 
     end
-    grid on; xlim([0 T_sim]);
+    xlim([0 T_sim]);
 end
+set(gcf,'Units','inches','Position',[1 1 6.5 5]);
 exportgraphics(gcf,'Quadrotor_trajectories.pdf');
  
 %% Figure 3: Control inputs
@@ -332,8 +335,8 @@ yline(params.u1_min, 'k:', 'LineWidth', 1.5);
 yline(params.u1_max, 'k:', 'LineWidth', 1.5);
 xlabel('time (s)', 'Interpreter','latex', 'FontSize',14);
 ylabel('$u_1$', 'Interpreter','latex', 'FontSize',14);
-legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
-xlim([0, T_sim]); ylim([params.u1_min-0.2, params.u1_max+0.2]); grid on;
+legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',14);
+xlim([0, T_sim]); ylim([params.u1_min-0.2, params.u1_max+0.2]);
  
 nexttile; hold on;
 plot(t_orig(1:end-1), u_orig(:,2), 'b-', 'LineWidth', 1.5);
@@ -343,7 +346,7 @@ yline(params.u2_max, 'k:', 'LineWidth', 1.5);
 xlabel('time (s)', 'Interpreter','latex', 'FontSize',14);
 ylabel('$u_2$', 'Interpreter','latex', 'FontSize',14);
 % legend('Original','BRS','$\partial\mathcal{U}$','Interpreter','latex','Location','southeast','FontSize',10);
-xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); grid on; 
+xlim([0, T_sim]); ylim([params.u2_min-0.2, params.u2_max+0.2]); 
 
-set(gcf,'Units','inches','Position',[1 1 6 3]);
+set(gcf,'Units','inches','Position',[1 1 6.5 2.5]);
 exportgraphics(gcf,'Control input comparison.pdf');
