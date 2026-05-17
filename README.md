@@ -16,4 +16,5 @@ rehash;
 # Update (4/2): Seperated the code based on Shima's suggestion and what I was originally intended. Dubin's car need more work on to find valid V^0 (because now the SOS optimization problem itself become more hard to solve with additional constraints.)
 # Update (4/9): Added flows on doubleintegrator plots. Updated ReducedQuadrotor example.
 # Update (4/22): Updated code for better plots.
+# Update (5/16): Updated code for better visualization of plots.
 
