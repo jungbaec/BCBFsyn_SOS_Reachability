@@ -71,16 +71,16 @@ params.deg_s = 2;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-% [V, k1, k2, gam] = compute_BRS_SOS(params);
-% 
-% fprintf('BRS computation complete.\n');
-% fprintf('gamma = %.4f\n\n', gam);
-% 
-% display(V);
-% display(k1);
-% display(k2);
-% 
-% save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
+[V, k1, k2, gam] = compute_BRS_SOS(params);
+
+fprintf('BRS computation complete.\n');
+fprintf('gamma = %.4f\n\n', gam);
+
+display(V);
+display(k1);
+display(k2);
+
+save('BRS_SOS_result.mat', 'V', 'k1', 'k2', 'gam');
 load('BRS_SOS_result.mat');
 
 u_min_vec = [params.u1_min; params.u2_min];
