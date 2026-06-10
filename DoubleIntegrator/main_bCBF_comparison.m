@@ -36,15 +36,15 @@ k_b = @(x) -1;
 %% Compute BRS using SOS (Algorithm 1)
 fprintf('Computing BRS via SOS optimization...\n');
 
-[V, k, gam] = compute_BRS_SOS(params);
-
-fprintf('BRS computation complete.\n');
-fprintf('gamma = %.4f\n\n', gam);
-
-display(V);
-display(k);
-
-save('BRS_SOS_result.mat', 'V', 'k', 'gam');
+% [V, k, gam] = compute_BRS_SOS(params);
+% 
+% fprintf('BRS computation complete.\n');
+% fprintf('gamma = %.4f\n\n', gam);
+% 
+% display(V);
+% display(k);
+% 
+% save('BRS_SOS_result.mat', 'V', 'k', 'gam');
 load('BRS_SOS_result.mat');
 
 V_BRS = build_V_evaluator(V);
@@ -154,7 +154,7 @@ ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_orig, X_sub_Cs_orig, Cb_orig, Ci_orig, Traj_orig, phi_orig], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\mathcal{C}_B$', '$\mathcal{C}_I$', 'Trajectory', '$\phi_b(\tau,x)$'}, ...
        'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 14);
-xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
+xlim([-4, 0.5]); ylim([-4, 4]); box on; set(gca, 'Layer', 'top'); daspect([1 1.5 1]); 
  
 % BRS-based
 nexttile; hold on;
@@ -179,7 +179,7 @@ ylabel('$x_2$', 'Interpreter', 'latex', 'FontSize', 14);
 legend([Cs_BRS, X_sub_Cs_BRS, Cb_BRS, Ci_BRS, Traj_BRS, phi_BRS], ...
        {'$\mathcal{C}_S$', '$\mathcal{X} \backslash \mathcal{C}_S$', '$\Omega^V_{0,\gamma}$', '$\mathcal{C}_I^e$', 'Trajectory', '$\phi_e(\tau,x)$'}, ...
        'Interpreter', 'latex', 'Orientation', 'horizontal', 'NumColumns', 2, 'Location', 'northeast', 'FontSize', 14);
-xlim([-4, 0.5]); ylim([-4, 4]); grid on; daspect([1 1.5 1]);
+xlim([-4, 0.5]); ylim([-4, 4]); box on; set(gca, 'Layer', 'top'); daspect([1 1.5 1]); 
 
 % sgtitle('The bCBF-QP Comparison', 'FontSize', 12);
 set(gcf,'Units','inches','Position',[1 1 7 4]);
@@ -196,6 +196,6 @@ xlabel('time (s)', 'Interpreter', 'latex', 'FontSize', 14);
 ylabel('$u$', 'Interpreter', 'latex', 'FontSize', 14);
 % title('Control Input Comparison', 'FontSize', 12);
 legend('Original', 'BRS', '$\partial\mathcal{U}$', 'Interpreter', 'latex', 'Location', 'southeast', 'FontSize', 14);
-xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); 
-set(gcf,'Units','inches','Position',[1 1 7 4]);
+xlim([0, T_sim]); ylim([params.u_min-0.2, params.u_max+0.2]); box on; 
+set(gcf,'Units','inches','Position',[1 1 7 2]);
 exportgraphics(gcf, 'Control input comparison.pdf');
