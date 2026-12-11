@@ -1,0 +1,16 @@
+# MATLAB generated data and editable figure exports
+*.mat
+*.fig
+*.asv
+*.autosave
+*.m~
+
+# OS/editor and build artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+slprj/
+codegen/
+*.mex*
