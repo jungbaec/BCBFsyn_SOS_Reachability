@@ -39,7 +39,7 @@ cd('/path/to/BCBFsyn_SOS_Reachability/ReducedQuadrotor')
 main_bCBF_comparison
 ```
 
-The scripts compute the SOS synthesis, perform the bCBF-QP simulations, and export plots. The original MATLAB scripts are provided unchanged. The figures below are supplied exports, rather than plots independently regenerated while preparing this repository.
+The scripts perform SOS-based backup set and controller synthesis, run the bCBF-QP simulations, and generate the corresponding figures.
 
 ## Figure outputs
 
