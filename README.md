@@ -1,6 +1,6 @@
 # Backup Control Barrier Function Synthesis using Sum-of-Squares Reachability
 
-MATLAB source code and figure outputs for the paper:
+MATLAB code and figure outputs for the paper:
 
 > J. Chun, S. S. Mousavi, D. E. J. van Wijk, E. Daş, A. D. Ames, and F. Biertümpfel, **“Backup Control Barrier Function Synthesis using Sum-of-Squares Reachability.”** Accepted for publication in *IEEE Control Systems Letters (L-CSS)*; final manuscript submitted, publication pending.
 >
