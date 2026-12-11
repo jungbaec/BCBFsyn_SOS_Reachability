@@ -48,8 +48,6 @@ The scripts perform SOS-based backup set and controller synthesis, run the bCBF-
 | Double integrator | [State-space comparison](DoubleIntegrator/Original_vs_BRS_rev.pdf), [control input](DoubleIntegrator/Control_input_comparison_rev.pdf) |
 | Reduced quadrotor | [State-space comparison (2D slices)](ReducedQuadrotor/Quadrotor_BRS_slices_rev.pdf), [state trajectories](ReducedQuadrotor/Quadrotor_trajectories_rev.pdf), [control inputs](ReducedQuadrotor/Control_input_comparison_rev.pdf) |
 
-The preprint presents the combined results as Figs. 1 and 2; the links above are the separate author-provided exports used for comparison.
-
 ## Citation
 
 Please cite the paper when using this code. Until the IEEE publication details are available, cite the preprint:
