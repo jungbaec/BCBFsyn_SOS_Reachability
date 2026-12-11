@@ -15,7 +15,7 @@ Both folders contain their own `main_bCBF_comparison.m` entry point. Run **each 
 
 ## Requirements
 
-- MATLAB with **Optimization Toolbox**, **Control System Toolbox**, and **Image Processing Toolbox** (`imgaussfilt`)
+- MATLAB with Optimization Toolbox / Control System Toolbox / Image Processing Toolbox (imgaussfilt)
 - [SOSTOOLS](https://github.com/oxfordcontrol/SOSTOOLS)
 - [MOSEK](https://www.mosek.com/) installed and configured for use with SOSTOOLS
 
@@ -25,17 +25,17 @@ The SOS scripts select MOSEK as their solver.
 
 Open MATLAB, configure SOSTOOLS/MOSEK, and select the example directory:
 
-**Double integrator**
+**Double Integrator**
 
 ```matlab
-cd('/path/to/backup-cbf-sos-reachability/DoubleIntegrator')
+cd('/path/to/BCBFsyn_SOS_Reachability/DoubleIntegrator')
 main_bCBF_comparison
 ```
 
-**Reduced quadrotor**
+**Quadrotor with Vertical Dynamics Neglected**
 
 ```matlab
-cd('/path/to/backup-cbf-sos-reachability/ReducedQuadrotor')
+cd('/path/to/BCBFsyn_SOS_Reachability/ReducedQuadrotor')
 main_bCBF_comparison
 ```
 
