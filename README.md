@@ -9,7 +9,7 @@ MATLAB code and figure outputs for the paper:
 ## Contents
 
 - [`DoubleIntegrator/`](DoubleIntegrator/) — double-integrator SOS synthesis, bCBF-QP simulations, and exported figures (Fig. 1).
-- [`ReducedQuadrotor/`](ReducedQuadrotor/) — reduced-quadrotor SOS synthesis, bCBF-QP simulations, and exported figures (Fig. 2).
+- [`ReducedQuadrotor/`](ReducedQuadrotor/) — quadrotor (reduced ver.) SOS synthesis, bCBF-QP simulations, and exported figures (Fig. 2).
 
 Both folders contain their own `main_bCBF_comparison.m` entry point. Run **each example from its corresponding folder** because the folders contain functions with identical names.
 
