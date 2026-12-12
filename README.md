@@ -50,12 +50,12 @@ The scripts perform SOS-based backup set and controller synthesis, run the bCBF-
 
 ## BibTeX Citation
 
-Until the IEEE publication details are available, cite the preprint:
+If you find this repository useful for your work, please consider citing our paper. Until the IEEE publication details are available, cite the preprint:
 
 ```bibtex
 @article{chun2026backup,
   title={Backup Control Barrier Function Synthesis using Sum-of-Squares Reachability},
-  author={Chun, Jungbae and Mousavi, Shima Sadat and van Wijk, David EJ and Da{\c{s}}, Ersin and Ames, Aaron D and Biert{\"u}mpfel, Felix},
+  author={Chun, Jungbae and Mousavi, Shima Sadat and van Wijk, David E. J. and Da{\c{s}}, Ersin and Ames, Aaron D. and Biert{\"u}mpfel, Felix},
   journal={arXiv preprint arXiv:2608.27916},
   year={2026}
 }
