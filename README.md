@@ -55,9 +55,10 @@ If you find this repository useful for your work, please consider citing our pap
 ```bibtex
 @article{chun2026backup,
   title={Backup Control Barrier Function Synthesis using Sum-of-Squares Reachability},
-  author={Chun, Jungbae and Mousavi, Shima Sadat and van Wijk, David E. J. and Da{\c{s}}, Ersin and Ames, Aaron D. and Biert{\"u}mpfel, Felix},
-  journal={arXiv preprint arXiv:2608.27916},
-  year={2026}
+  author={Chun, Jungbae and Mousavi, Shima Sadat and Van Wijk, David EJ and Da{\c{s}}, Ersin and Ames, Aaron D and Biert{\"u}mpfel, Felix},
+  journal={IEEE Control Systems Letters},
+  year={2026},
+  publisher={IEEE}
 }
 ```
 
