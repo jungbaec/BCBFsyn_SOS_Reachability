@@ -50,7 +50,7 @@ The scripts perform SOS-based backup set and controller synthesis, run the bCBF-
 
 ## BibTeX Citation
 
-If you find this repository useful for your work, please consider citing our paper. Until the IEEE publication details are available, cite the preprint:
+If you find this repository useful for your work, please consider citing our paper:
 
 ```bibtex
 @article{chun2026backup,
@@ -61,5 +61,3 @@ If you find this repository useful for your work, please consider citing our pap
   publisher={IEEE}
 }
 ```
-
-**Publication note:** The linked arXiv v2 is a preprint, not the forthcoming IEEE published version. Will update the citation after the final DOI and publication information are available.
